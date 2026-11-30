@@ -33,8 +33,8 @@ wp --path=/var/www/pellanazarene/public two-factor disable <username> --yes
 
 ## Routine tasks
 - Add or remove a staff login
-- Check that backups ran
-- Renew the domain
+- Check that backups ran: `sudo ls -la /var/backups/pellanazarene` (one database file a night), and the Linode's **Backups** tab in Linode's Cloud Manager (the whole disk, including uploads)
+- Renew the domain: registered at Domain.com / Network Solutions, paid through 2027-11-02
 - Edit page text in **Pages** in the admin (the Home page is titled "A church in Pella, Iowa"; also New Here, About Us, Kids, Giving, Contact, Resources, Events, Small Groups); nothing else is needed. Office hours, address and Sunday times on the Contact and New Here pages come from one shared block, **Appearance → Editor → Patterns → Template parts → Service info**
 - Events: the regular weekly events are on the **Events** page (edit them there if a time changes); everything else, including one-time events and sign-ups, goes in Planning Center, and the page links to that calendar. Small groups are managed in Church Center Groups.
 - Blog: a pastor writes under **Posts → Add New**, adds a **Featured image** (it becomes the thumbnail in the blog list and on the home page's "From the blog" cards), and uses **Submit for Review**; the office admin (Editor) reads it and clicks **Publish**. The blog is at `/blog/` and its feed at `/feed/`. The home page shows the three newest posts by itself; a new post can take up to an hour to appear there (and a removed one to disappear), because pages are cached for 60 minutes. Pastors cannot publish on their own.
@@ -49,7 +49,7 @@ wp --path=/var/www/pellanazarene/public two-factor disable <username> --yes
 - Forms stopped sending email: `docs/forms.md` (the usual cause is the Gmail app password)
 - Sermons stopped importing
 - A WordPress update failed: `systemctl --failed` shows `pn-core-update@<site>`; `journalctl -u pn-core-update@<site> -n 40` says why. Usually the site is already back on the old version; if it says RECOVERY NEEDED, follow `docs/setup.md` section 5, step 5. Fix the cause, then `sudo systemctl start pn-core-update@<site>`
-- Restore from last night's backup
+- Restore from last night's backup: what exists and where is in `docs/cutover.md`, "If it goes wrong"; a restore has not been tried yet (OPS-1). The old site is gone, so switching back to it is not an option
 
 ## Who to call
 - Rob Hammann, then: _TBD_
