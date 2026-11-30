@@ -7,9 +7,9 @@
 		<!-- wp:group {"align":"wide","className":"pn-page-header__content","layout":{"type":"default"}} -->
 		<div class="wp-block-group alignwide pn-page-header__content">
 			<!-- wp:paragraph {"className":"is-style-eyebrow","textColor":"rust-light"} -->
-			<p class="is-style-eyebrow has-rust-light-color has-text-color">Pella Nazarene</p>
+			<p class="is-style-eyebrow has-rust-light-color has-text-color">The Pella Nazarene blog</p>
 			<!-- /wp:paragraph -->
-			<!-- wp:heading {"level":1,"className":"pn-page-header__title"} -->
+			<!-- wp:heading {"level":1,"metadata":{"bindings":{"content":{"source":"pella-nazarene/posts-page-title"}}},"className":"pn-page-header__title"} -->
 			<h1 class="wp-block-heading pn-page-header__title">Blog</h1>
 			<!-- /wp:heading -->
 			<!-- wp:paragraph {"className":"pn-page-header__lead","fontSize":"medium"} -->
@@ -20,27 +20,58 @@
 	</div>
 	<!-- /wp:group -->
 
-	<!-- wp:query {"queryId":4,"query":{"perPage":10,"postType":"post","order":"desc","orderBy":"date","inherit":true}} -->
-	<div class="wp-block-query">
-		<!-- wp:post-template {"className":"pn-post-list"} -->
-			<!-- wp:group {"className":"pn-post-card","layout":{"type":"flex","flexWrap":"wrap","verticalAlignment":"top"}} -->
-			<div class="wp-block-group pn-post-card">
-				<!-- wp:post-featured-image {"aspectRatio":"3/2","width":"240px","sizeSlug":"medium","className":"pn-post-card__image","style":{"layout":{"selfStretch":"fixed","flexSize":"240px"}}} /-->
-				<!-- wp:group {"className":"pn-post-card__body","style":{"layout":{"selfStretch":"fill","flexSize":null}},"layout":{"type":"default"}} -->
-				<div class="wp-block-group pn-post-card__body">
-					<!-- wp:post-title {"level":2,"isLink":true} /-->
-					<!-- wp:group {"layout":{"type":"flex","flexWrap":"wrap"},"fontSize":"small"} -->
-					<div class="wp-block-group has-small-font-size">
+	<!-- wp:query {"queryId":4,"query":{"perPage":10,"postType":"post","order":"desc","orderBy":"date","inherit":true},"align":"wide"} -->
+	<div class="wp-block-query alignwide">
+		<!-- wp:post-template {"className":"pn-blog-latest"} -->
+			<!-- wp:group {"className":"pn-blog-feature","backgroundColor":"stone","layout":{"type":"default"}} -->
+			<div class="wp-block-group pn-blog-feature has-stone-background-color has-background">
+				<!-- wp:post-featured-image {"sizeSlug":"large","className":"pn-blog-feature__image"} /-->
+				<!-- wp:group {"className":"pn-blog-feature__body","layout":{"type":"default"}} -->
+				<div class="wp-block-group pn-blog-feature__body">
+					<!-- wp:paragraph {"className":"is-style-eyebrow"} -->
+					<p class="is-style-eyebrow">Newest post</p>
+					<!-- /wp:paragraph -->
+					<!-- wp:post-title {"level":2,"isLink":true,"fontSize":"x-large"} /-->
+					<!-- wp:post-excerpt {"excerptLength":40} /-->
+					<!-- wp:group {"className":"pn-byline","fontSize":"small","layout":{"type":"default"}} -->
+					<div class="wp-block-group pn-byline has-small-font-size">
+						<!-- wp:post-author-name {"className":"pn-byline__name"} /-->
 						<!-- wp:post-date /-->
-						<!-- wp:post-author-name /-->
 					</div>
 					<!-- /wp:group -->
-					<!-- wp:post-excerpt {"excerptLength":40,"moreText":"Read more"} /-->
+					<!-- wp:read-more {"content":"Read the post","className":"pn-blog-feature__more","backgroundColor":"rust","textColor":"base"} /-->
 				</div>
 				<!-- /wp:group -->
 			</div>
 			<!-- /wp:group -->
 		<!-- /wp:post-template -->
+
+		<!-- wp:group {"className":"pn-blog-more","layout":{"type":"default"}} -->
+		<div class="wp-block-group pn-blog-more">
+			<!-- wp:heading -->
+			<h2 class="wp-block-heading">More to read</h2>
+			<!-- /wp:heading -->
+			<!-- wp:post-template {"className":"pn-blog-grid","layout":{"type":"grid","columnCount":3}} -->
+				<!-- wp:group {"className":"pn-blog-card","backgroundColor":"stone","layout":{"type":"default"}} -->
+				<div class="wp-block-group pn-blog-card has-stone-background-color has-background">
+					<!-- wp:post-featured-image {"aspectRatio":"3/2","sizeSlug":"medium_large","className":"pn-blog-grid__image"} /-->
+					<!-- wp:group {"className":"pn-blog-card__body","layout":{"type":"default"}} -->
+					<div class="wp-block-group pn-blog-card__body">
+						<!-- wp:post-title {"level":3,"isLink":true,"fontSize":"large"} /-->
+						<!-- wp:post-excerpt {"excerptLength":30} /-->
+						<!-- wp:group {"className":"pn-byline","fontSize":"small","layout":{"type":"default"}} -->
+						<div class="wp-block-group pn-byline has-small-font-size">
+							<!-- wp:post-author-name {"className":"pn-byline__name"} /-->
+							<!-- wp:post-date /-->
+						</div>
+						<!-- /wp:group -->
+					</div>
+					<!-- /wp:group -->
+				</div>
+				<!-- /wp:group -->
+			<!-- /wp:post-template -->
+		</div>
+		<!-- /wp:group -->
 
 		<!-- wp:query-pagination -->
 			<!-- wp:query-pagination-previous /-->
@@ -55,6 +86,35 @@
 		<!-- /wp:query-no-results -->
 	</div>
 	<!-- /wp:query -->
+
+	<!-- wp:group {"align":"full","className":"pn-band-navy","backgroundColor":"accent-3","textColor":"base","style":{"spacing":{"margin":{"top":"var:preset|spacing|70"},"padding":{"top":"var:preset|spacing|60","bottom":"var:preset|spacing|60"}}},"layout":{"type":"constrained"}} -->
+	<div class="wp-block-group alignfull pn-band-navy has-base-color has-accent-3-background-color has-text-color has-background" style="margin-top:var(--wp--preset--spacing--70);padding-top:var(--wp--preset--spacing--60);padding-bottom:var(--wp--preset--spacing--60)">
+		<!-- wp:group {"align":"wide","layout":{"type":"flex","flexWrap":"wrap","justifyContent":"space-between"}} -->
+		<div class="wp-block-group alignwide">
+			<!-- wp:group {"layout":{"type":"default"}} -->
+			<div class="wp-block-group">
+				<!-- wp:paragraph {"className":"is-style-eyebrow","textColor":"rust-light"} -->
+				<p class="is-style-eyebrow has-rust-light-color has-text-color">Missed Sunday?</p>
+				<!-- /wp:paragraph -->
+				<!-- wp:heading -->
+				<h2 class="wp-block-heading">Watch the latest message</h2>
+				<!-- /wp:heading -->
+				<!-- wp:paragraph -->
+				<p>Many of these posts grow out of Sunday’s sermon.</p>
+				<!-- /wp:paragraph -->
+			</div>
+			<!-- /wp:group -->
+			<!-- wp:buttons -->
+			<div class="wp-block-buttons">
+				<!-- wp:button {"backgroundColor":"rust","textColor":"base"} -->
+				<div class="wp-block-button"><a class="wp-block-button__link has-base-color has-rust-background-color has-text-color has-background wp-element-button" href="/sermons/">See all sermons</a></div>
+				<!-- /wp:button -->
+			</div>
+			<!-- /wp:buttons -->
+		</div>
+		<!-- /wp:group -->
+	</div>
+	<!-- /wp:group -->
 </main>
 <!-- /wp:group -->
 

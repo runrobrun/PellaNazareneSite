@@ -27,6 +27,10 @@ bash /repo/scripts/create-pages.sh "$W" >/dev/null
 # BREAK_BLOCK=1 (a test of the test) puts markup the editor rejects on the Kids page.
 [[ -z "${BREAK_BLOCK:-}" ]] || wp post update "$(wp post list --post_type=page --name=kids --field=ID)" --post_content='<!-- wp:separator --><div class="wp-block-separator">not a separator</div><!-- /wp:separator -->' --quiet
 wp post create --post_type=post --post_status=publish --post_title='Welcome to our new website' --post_content='<!-- wp:paragraph --><p>We are glad you are here. Come and see what is happening at Pella Nazarene.</p><!-- /wp:paragraph -->' --post_author=1 --quiet
+# The blog page has a large card (with a picture) and small cards (one with its author's photo, both with the tile).
+wp post meta update "$(wp post list --post_type=post --name=welcome-to-our-new-website --field=ID)" _thumbnail_id "$(wp post list --post_type=attachment --meta_key=_pn_photo --meta_value=about-community --field=ID)" --quiet
+wp post create --post_type=post --post_status=publish --post_title='An older post' --post_date='2026-01-02 08:00:00' --post_content='<!-- wp:paragraph --><p>Some words of encouragement.</p><!-- /wp:paragraph -->' --post_author="$(wp user create rob rob@example.test --role=author --display_name='Rob Hammann' --porcelain)" --quiet
+wp post create --post_type=post --post_status=publish --post_title='The oldest post' --post_date='2026-01-01 08:00:00' --post_content='<!-- wp:paragraph --><p>More words of encouragement.</p><!-- /wp:paragraph -->' --post_author=1 --quiet
 wp post create --post_type=pn_sermon --post_status=publish --post_title="Pentecost Promised, Proclaimed, and Practiced" --post_date="2026-05-24 12:00:00" --meta_input='{"pn_youtube_id":"Nll1UzWZHQA"}' --quiet
 touch /tmp/ready
 exec php -d memory_limit=512M /usr/local/bin/wp server --host=0.0.0.0 --port=8080
