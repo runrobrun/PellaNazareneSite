@@ -43,6 +43,7 @@ Separate staging environment on the same Linode, isolated from production.
 - Cloudflare in front, origin certificate installed, SSL mode Full (strict).
 - Nginx real-IP config for Cloudflare (`cloudflare-realip.conf`).
 - `www` redirects to apex; HTTP redirects to HTTPS; HSTS enabled after verification.
+- **HSTS (in review, 2026-11-30):** one week to start, this name only, then a year; what it does and how to back out: `docs/setup.md`, Nginx section.
 - DNS TTL lowered ahead of cutover (see MIG-9).
 
 ### INF-4 Nginx, PHP-FPM, and page cache tuning · M · review · needs INF-1

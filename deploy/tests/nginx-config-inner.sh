@@ -12,7 +12,7 @@ expect_eq() { [[ "$2" == "$3" ]] && ok "$1" || bad "$1 (got '$2', wanted '$3')";
 apt-get update -qq >/dev/null && apt-get install -y -qq nginx openssl curl >/dev/null 2>&1 || { echo "SETUP FAILED: apt"; exit 1; }
 echo "== Nginx $(nginx -v 2>&1 | sed 's/.*nginx\///')"
 
-D=staging.example.org; ROOT=/var/www/t/public
+D=staging.pellanazarene.org; ROOT=/var/www/t/public
 mkdir -p "$ROOT/wp-content/uploads" /var/cache/nginx/t "/etc/letsencrypt/live/$D"
 echo '<?php echo "page";' > "$ROOT/index.php"
 echo body > "$ROOT/style.css"; echo x > "$ROOT/readme.html"; echo x > "$ROOT/license.txt"
@@ -28,6 +28,12 @@ echo "fastcgi_cache_path /var/cache/nginx/t levels=1:2 keys_zone=PELLA_STG:8m in
 cp /repo/deploy/nginx/pn-security-headers.conf /repo/deploy/nginx/pn-fastcgi-cache.conf /repo/deploy/nginx/pn-redirects-server.conf /etc/nginx/snippets/
 rm -f /etc/nginx/sites-enabled/default
 sed -e "s|@DOMAIN@|$D|g" -e "s|@WEBROOT@|$ROOT|g" /repo/deploy/nginx/staging.conf.template > /etc/nginx/sites-enabled/staging.conf
+
+# The live site's vhost too, from the same example setup-production.sh installs.
+mkdir -p /etc/ssl/cloudflare /var/cache/nginx/pellanazarene /var/www/pellanazarene
+openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=pellanazarene.org" -keyout /etc/ssl/cloudflare/pellanazarene.key -out /etc/ssl/cloudflare/pellanazarene.pem >/dev/null 2>&1
+ln -s "$ROOT" /var/www/pellanazarene/public
+cp /repo/deploy/nginx.conf.example /etc/nginx/sites-enabled/live.conf
 
 nginx -t >/tmp/nginx-t.txt 2>&1 && ok "config passes nginx -t" || { bad "config fails nginx -t"; cat /tmp/nginx-t.txt; exit 1; }
 nginx
@@ -62,7 +68,18 @@ hdrs="$(curl -sk -D - -o /dev/null --resolve "$D:443:127.0.0.1" -u church:secret
 for h in "x-content-type-options: nosniff" "x-frame-options: SAMEORIGIN" "referrer-policy:" "permissions-policy:" "x-robots-tag: noindex" "content-security-policy: base-uri 'self'; object-src 'none'; frame-ancestors 'self'"; do
   grep -qiF "$h" <<<"$hdrs" && ok "header present: $h" || bad "header missing: $h"
 done
+expect_eq "no HSTS on staging" "$(grep -ci '^strict-transport-security' <<<"$hdrs")" "0"
 grep -qiE '^server: nginx$' <<<"$hdrs" && ok "Nginx version hidden" || bad "Server header shows a version: $(grep -i '^server' <<<"$hdrs")"
+
+echo "== HSTS: the live site only, one value, no subdomains or preload"
+L=pellanazarene.org
+live() { curl -sk -D - -o /dev/null --resolve "$L:443:127.0.0.1" "https://$L$1" | tr -d '\r'; }
+hsts() { live "$1" | grep -i '^strict-transport-security:' | sed 's/^[^:]*: //'; }
+expect_eq "live site answers" "$(live /style.css | head -1 | cut -d' ' -f2)" "200"
+# 604800 for the first week, then 31536000; see pn-security.conf.
+for p in /style.css /index.php /wp-config.php /nothing-here.css; do expect_eq "HSTS on $p" "$(hsts "$p")" "max-age=604800"; done
+expect_eq "no HSTS over plain http" "$(curl -s -D - -o /dev/null --resolve "$L:80:127.0.0.1" "http://$L/x" | grep -ci strict-transport)" "0"
+expect_eq "www redirects over https" "$(curl -sk -o /dev/null -w '%{http_code}' --resolve "www.$L:443:127.0.0.1" "https://www.$L/")" "301"
 
 echo "== Login throttle: /wp-login.php limited per IP, everything else untouched"
 limited=0; allowed=0

@@ -215,7 +215,7 @@ If edits were made on the new site before rolling back, they are kept there; not
   ```bash
   sudo awk '$9 == 404 {print $7}' /var/log/nginx/access.log | sort | uniq -c | sort -rn | head -20
   ```
-- [ ] Turn on HSTS once HTTPS has been fine for a week (`docs/setup.md`, Nginx section). Then re-test `pellanazarene.org` on SSL Labs and securityheaders.com: expect A+ on both, and record it in `docs/security-scan.md`. 2026-11-30: due, not on yet.
+- [ ] Turn on HSTS once HTTPS has been fine for a week (`docs/setup.md`, Nginx section). Then re-test `pellanazarene.org` on SSL Labs and securityheaders.com: expect A+ on both, and record it in `docs/security-scan.md`. 2026-11-30: prepared at one week (`max-age=604800`); install it, then raise it to a year after a week. SSL Labs A+ needs the year; until then expect A there.
 
 **After 60 days**
 - [x] With staff agreement, cancel the old hosting. Keep the backup from step 6. Cancelled by Rob, by 2026-11-30, earlier than planned.
