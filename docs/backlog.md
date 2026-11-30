@@ -135,6 +135,12 @@ The old site has only 4 sermons; the YouTube channel (@pellanazarene) is the rea
 - The featured home sermon ("Holiness in the House", Pastor Cindy Olson) is not in the old archive; verify it imports.
 - API key stored as a `wp-config.php` constant, restricted by API and referrer/IP.
 
+### MIG-6c Speaker, series, and scripture pages open · XS · in review
+Found 2026-11-30: these pages answered 404 on the live site although sermon pages link to them and the sitemap lists them. The sermon post type was registered before the taxonomies, so its attachment rule (`sermons/x/y`) matched their addresses first. The cutover redirect check did not catch it because it checks where an old address redirects to, not that the destination opens.
+- **Done in the MIG-6c PR:** taxonomies register first (`class-post-types.php`); `deploy.sh` already refreshes the rewrite rules, so nothing is done by hand. `sermon-import-check.sh` opens all three kinds of page and their feeds with real requests, and fails on the old order (`BREAK=post-type-first`).
+- After deploy: `/sermons/speaker/cindy-olson/`, `/sermons/series/advent-2026/` and a scripture page answer 200 on staging, then on the live site.
+- Not in this story: the pages use the parent theme's plain archive layout, not the sermon list's.
+
 ### MIG-7 Rebuild events and small groups · M · done (event times confirmed by staff 2026-11-16)
 - Events: the calendar is managed in Planning Center, which is the source of truth. Confirm these 5 recurring events exist there with correct Central times: Sunday School Sun 9:30-10:15; Connections SS Class Sun 9:30-10:15; Lighthouse Student Ministry Sun 5:30-7:00 PM; Midweek Prayer Tue 10:30-11:30 AM and Wed 7:00-8:00 PM (fix "Wedensday"); Coffee Time Tue 9:30-10:30 AM at Windmill Cafe. Fix the directions links. The website displays them via FEAT-2.
 - Drop all 6 event filler pages (Kids, Family, Youth, Worship Night, Baptism Sunday, Movie Night).

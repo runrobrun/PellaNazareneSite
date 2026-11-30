@@ -52,6 +52,7 @@ case "${BREAK:-}" in
 	no-pages)    break_it $I/class-youtube-api.php "\$token = (string) ( \$body['nextPageToken'] ?? '' );" "\$token = '';" ;;
 	short-clips) break_it $I/class-youtube-import.php "if ( \$opts['min_seconds'] && isset" "if ( false && isset" ;;
 	publish-all) break_it $I/class-youtube-import.php "'post_status'   => \$plan['status']," "'post_status'   => 'publish'," ;;
+	post-type-first) break_it $I/class-post-types.php "\$taxonomies = array(" "register_post_type( self::POST_TYPE, array( 'public' => true, 'rewrite' => array( 'slug' => 'sermons' ) ) ); \$taxonomies = array(" ;;
 	*) setup_fail "unknown BREAK" ;;
 esac
 cp /repo/wp-content/mu-plugins/pn-site.php wp-content/mu-plugins/
@@ -190,6 +191,25 @@ expect_contains "a malformed key is refused before any request" "$out" "No YouTu
 echo "== 9. The key and imported text stay private"
 expect_eq "the key is not in the database" "$(mysql -h pn-sermon-db -uroot -proot wp -N -e "select count(*) from wp_options o, wp_postmeta m where o.option_value like '%$KEY%' or m.meta_value like '%$KEY%'")" "0"
 expect_eq "the REST API does not expose the raw YouTube description" "$(wp eval 'echo strpos(wp_json_encode(rest_do_request(new WP_REST_Request("GET","/wp/v2/pn_sermon"))->get_data()), "pn_youtube_description") === false ? "hidden" : "exposed";')" "hidden"
+
+echo "== 10. Speaker, series, and scripture pages open (real requests)"
+id="$(wp post create --post_type=pn_sermon --post_status=publish --post_title="Archive Check Sermon" --post_name=archive-check --porcelain)"
+wp post term set "$id" pn_speaker "Archive Speaker" --quiet
+wp post term set "$id" pn_series "Archive Series" --quiet
+wp post term set "$id" pn_scripture "John 9:1-2" --quiet
+( wp server --host=127.0.0.1 --port=8080 >/tmp/server.log 2>&1 & )
+for _ in $(seq 1 30); do curl -s -o /dev/null http://127.0.0.1:8080/ && break; sleep 1; done
+code() { curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8080$1"; }
+for tax in pn_speaker pn_series pn_scripture; do
+	link="$(TAX="$tax" ID="$id" wp eval 'echo get_term_link( wp_get_object_terms( (int) getenv( "ID" ), getenv( "TAX" ) )[0] );')"
+	body="$(curl -s -w '\n%{http_code}' "$link")"
+	expect_eq "$tax page answers 200 ($link)" "${body##*$'\n'}" "200"
+	expect_contains "$tax page lists its sermon" "$body" "Archive Check Sermon"
+	expect_eq "$tax feed answers 200" "$(code "${link#http://127.0.0.1:8080}feed/")" "200"
+done
+expect_eq "an unknown speaker is still a 404" "$(code /sermons/speaker/nobody-by-this-name/)" "404"
+expect_eq "a single sermon still opens" "$(code /sermons/archive-check/)" "200"
+expect_eq "the sermon list still opens" "$(code /sermons/)" "200"
 echo
 echo "Passed: $PASS   Failed: $FAIL"
 [[ $FAIL -eq 0 ]]
