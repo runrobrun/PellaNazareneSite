@@ -208,6 +208,13 @@ Asked for on 2026-11-30: show the latest blog posts on the home page, so the wee
 - **How it goes on a site, without resetting staff edits** (done on both): edit the Home page, click the "Give generously" band, **Add before**, insert the pattern **From the blog** (Patterns → Pella Nazarene), then set the Give generously band's background to **Stone** and save. Do not use `create-pages.sh --replace home` for this: it would replace staff edits.
 - **On the Home page of both sites** since 2026-11-30 (staging first, checked by Rob); looked at on the live site at 1280 and 390 px. Heading "Something to carry into your week" approved by Rob, 2026-11-30.
 
+### FE-8 A livelier blog page · M · in review
+Asked for on 2026-11-30: the blog list looked plain. Mockup approved by Rob the same day.
+- **Built:** `templates/home.html` and `inc/blog.php`: the newest post as a large card over the navy header, the rest as cards with the author's photo, a navy tile for posts without a picture, the Blog page's own title as the heading, and a band to the sermons (`docs/design-system.md`, "The blog page"). Page addresses, the feed and what is cached are unchanged; pinned posts no longer jump the line. Replaces the FEAT-7 thumbnails. Theme 0.6.0.
+- **Differs from the mockup:** the line under the heading is regular, not italic (a second font file, 30 KB), and the band is the site's navy.
+- **Tested here:** page suite 1006/1006 (with thirteen new deliberate breaks, each shown to fail), theme suite 106/106, axe with 0 violations and a visible focus ring at every stop, all 45 template blocks valid in the editor, PHPCS and ShellCheck clean; looked at in a browser at 1280, 820, 500 and 320 px. Lighthouse mobile on the same uncached local server, median of three, before → after: score 94 → 95, LCP 2.93 → 2.85 s, CLS 0 → 0, page weight 495 → 522 KB. Both miss the 2.5 s target on that server, which has no compression or page cache; measure the live page after release.
+- **Staff:** give "Stop Striving, Start Abiding" a wider picture (it is 480 px, with black bars) and "The Lord Is My Shepherd" one at all.
+
 ### FEAT-1 Sermons: finish and polish · L · doing (speaker photos done)
 Sermon content comes from the YouTube import (MIG-6), not the old site.
 Finish `pn-sermons`: archive and single templates, series/speaker/scripture browsing, search and filters, YouTube auto-import via cron.
@@ -235,7 +242,7 @@ Sitemap, meta titles and descriptions, Open Graph images, `Church` schema.org ma
 - **At launch:** submit the sitemap in Google Search Console, check the live source and a shared link preview, make the Google Business Profile match, confirm "Discourage search engines" is off.
 
 ### FEAT-7 Blog · S · done (first post "Stop Striving, Start Abiding" published on staging 2026-11-16)
-- **Blog list thumbnails (2026-11):** each post in the `/blog/` list shows its featured image as a 240 px, 3:2 thumbnail beside the text (stacked on phones; posts without one show text only). Theme 0.3.1. Set it under **Featured image** when writing a post.
+- **Blog list thumbnails (2026-11; replaced by FE-8):** each post in the `/blog/` list shows its featured image as a 240 px, 3:2 thumbnail beside the text (stacked on phones; posts without one show text only). Theme 0.3.1. Set it under **Featured image** when writing a post.
 Set up a blog at `/blog/` starting empty (old posts are not migrated).
 - Blog index and single-post templates in the theme, matching the design system; categories only if staff want them.
 - Pastors (Author) can draft and Editor publishes; RSS feed works.

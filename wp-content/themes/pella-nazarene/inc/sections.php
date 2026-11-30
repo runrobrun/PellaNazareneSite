@@ -50,27 +50,34 @@ function pn_page_header( string $eyebrow, string $title, string $lead, array $bu
 	return $html;
 }
 
-// "From the blog" on the home page: with no posts yet there is nothing to show, so leave out its heading too.
+// "From the blog" on the home page and "More to read" on the blog: with no posts there is nothing to show, so leave
+// out the heading too.
 add_filter(
 	'render_block_core/group',
 	function ( $html, $block ) {
 		$classes = explode( ' ', (string) ( $block['attrs']['className'] ?? '' ) );
-		return in_array( 'pn-from-blog', $classes, true ) && false === strpos( (string) $html, 'wp-block-post-template' ) ? '' : $html;
+		return array_intersect( array( 'pn-from-blog', 'pn-blog-more' ), $classes ) && false === strpos( (string) $html, 'wp-block-post-template' ) ? '' : $html;
 	},
 	10,
 	2
 );
 
-// Its pictures are a third of the page wide, and a small thumbnail on phones: tell the browser, so it fetches no more.
+// Blog pictures: tell the browser how wide each kind is on screen, so it fetches no more.
 add_filter(
 	'render_block_core/post-featured-image',
 	function ( $html, $block ) {
+		$kinds   = array(
+			'pn-blog-card__image'    => 'post', // home page strip.
+			'pn-blog-grid__image'    => 'grid',
+			'pn-blog-feature__image' => 'feature',
+		);
 		$classes = explode( ' ', (string) ( $block['attrs']['className'] ?? '' ) );
+		$kind    = current( array_intersect_key( $kinds, array_flip( $classes ) ) );
 		$tags    = new WP_HTML_Tag_Processor( (string) $html );
-		if ( ! in_array( 'pn-blog-card__image', $classes, true ) || ! $tags->next_tag( 'img' ) ) {
+		if ( ! $kind || ! $tags->next_tag( 'img' ) ) {
 			return $html;
 		}
-		$tags->set_attribute( 'sizes', pn_photo_sizes( 'post' ) );
+		$tags->set_attribute( 'sizes', pn_photo_sizes( $kind ) );
 		return $tags->get_updated_html();
 	},
 	10,

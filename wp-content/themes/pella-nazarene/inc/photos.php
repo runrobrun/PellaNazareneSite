@@ -89,12 +89,14 @@ function pn_import_photos( array &$errors = array() ): array {
 /** How wide a photo is drawn at desktop width, so phones are not sent more pixels than they need. */
 function pn_photo_sizes( string $variant ): string {
 	$sizes = array(
-		'hero'   => '100vw',
-		'col'    => '(max-width: 781px) 100vw, 340px',
-		'avatar' => '(max-width: 781px) 100vw, 216px',
-		'half'   => '(max-width: 781px) 100vw, 560px',
-		'card'   => '(max-width: 781px) 100vw, 380px',
-		'post'   => '(max-width: 781px) 240px, 420px',
+		'hero'    => '100vw',
+		'col'     => '(max-width: 781px) 100vw, 340px',
+		'avatar'  => '(max-width: 781px) 100vw, 216px',
+		'half'    => '(max-width: 781px) 100vw, 560px',
+		'card'    => '(max-width: 781px) 100vw, 380px',
+		'post'    => '(max-width: 781px) 240px, 420px',
+		'feature' => '(max-width: 781px) 100vw, 700px',
+		'grid'    => '(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 380px', // the blog grid's columns in style.css.
 	);
 	return $sizes[ $variant ] ?? '';
 }
@@ -207,24 +209,37 @@ function pn_post_has_h1( int $post_id ): bool {
 	return $find_h1( parse_blocks( (string) get_post_field( 'post_content', $post_id ) ) );
 }
 
-// WordPress skips lazy-loading for the first three images on every page. Here only the home page's hero and a
-// blog post's featured image load right away; every other photo waits until it is near the screen. On the other
-// pages the first section puts its words before its photo, so on phones the photo is below the first screen.
+// WordPress skips lazy-loading for the first three images on every page. Here only the home page's hero, a blog
+// post's featured image and the blog's newest picture load right away; every other photo waits until it is near
+// the screen. On the other pages the first section puts its words before its photo, so on phones the photo is below
+// the first screen.
 add_filter(
 	'wp_omit_loading_attr_threshold',
 	function () {
-		return is_front_page() || ( is_singular( 'post' ) && has_post_thumbnail() ) ? 1 : 0;
+		return is_front_page() || pn_blog_lead_image_id() || ( is_singular( 'post' ) && has_post_thumbnail() ) ? 1 : 0;
 	}
 );
 
-// The home page photo is the largest thing above the fold: fetch it first, at the size the page will use.
+/**
+ * The picture of the blog's newest post (the large card on its first page), or 0. Worked out once, before the page
+ * is drawn: while it is, inc/blog.php cuts the list of posts in two, and the first one left may not be the newest.
+ */
+function pn_blog_lead_image_id(): int {
+	static $id = null;
+	if ( null === $id ) {
+		$post = is_home() && ! is_front_page() && ! is_paged() ? ( $GLOBALS['wp_query']->posts[0] ?? null ) : null;
+		$id   = $post ? (int) get_post_thumbnail_id( $post ) : 0;
+	}
+	return $id;
+}
+add_action( 'template_redirect', 'pn_blog_lead_image_id' );
+
+// The home page's photo and the blog's large picture are the largest things above the fold: fetch them first, at the
+// size the page will use.
 add_action(
 	'wp_head',
 	function () {
-		if ( ! is_front_page() ) {
-			return;
-		}
-		$id     = pn_front_page_hero_id();
+		$id     = is_front_page() ? pn_front_page_hero_id() : pn_blog_lead_image_id();
 		$src    = $id ? wp_get_attachment_image_url( $id, 'large' ) : false;
 		$srcset = $id ? wp_get_attachment_image_srcset( $id, 'large' ) : false;
 		if ( ! $src || ! $srcset ) {
@@ -234,7 +249,7 @@ add_action(
 			'<link rel="preload" as="image" href="%s" imagesrcset="%s" imagesizes="%s" fetchpriority="high">' . "\n",
 			esc_url( $src ),
 			esc_attr( $srcset ),
-			esc_attr( pn_photo_sizes( 'hero' ) )
+			esc_attr( pn_photo_sizes( is_front_page() ? 'hero' : 'feature' ) )
 		);
 	},
 	2

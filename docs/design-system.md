@@ -21,7 +21,7 @@ Three brand colors (navy, white, black) and tints of the navy, plus a small set 
 | Rust dark | `rust-dark` | `#953A1A` | Hover for rust buttons and links |
 | Rust light | `rust-light` | `#E8B9A5` | Eyebrow label **on navy only** (rust itself is too dark there) |
 | Stone | `stone` | `#F3F2EE` | Warm section backgrounds (alternating bands on the home page) |
-| Navy deep | `navy-deep` | `#1B2A44` | The strip under the home hero |
+| Navy deep | `navy-deep` | `#1B2A44` | The strip under the home hero, the tile on a blog card without a picture, and card shadows |
 
 The slugs come from the parent theme (Twenty Twenty-Five) so its patterns and templates stay readable; only the values are ours. So "Navy" is `accent-3`, not a slug called `primary`.
 
@@ -77,6 +77,8 @@ Every page is laid out in the home page's style (FE-6). Same words as before, re
 - **Weekly events** on the Events page use the same when/what/where table as the home page.
 
 The blog and sermon lists use the same navy header, in their templates (`templates/home.html`, `templates/archive-pn_sermon.html`).
+
+**The blog page** (`templates/home.html`, `inc/blog.php`): the heading is the Blog page's own title, so renaming that page renames the blog. The newest post is a large stone card overlapping the navy header (picture, "Newest post", title, excerpt, author, rust button); the rest are stone cards, three across (two on tablets, one on phones), under "More to read". Each card shows the author's photo: the Speaker photo or staff photo of the person with the author's name; no match, no photo. A post without a featured image gets a deep navy tile with the church symbol. A navy band to the sermons ends the page. Pinned posts do not jump the line. Page 2 and later have only cards. The large picture is preloaded; every other one is lazy.
 
 ## Header, footer, and templates
 

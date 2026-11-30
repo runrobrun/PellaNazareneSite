@@ -106,8 +106,8 @@ foreach ( $pages as $path => list( $title, $h1, $musts ) ) {
 				check( "$path photo $name sizes match its layout ($cls)", $sizes === preg_replace( '/^auto,\s*/', '', $img->getAttribute( 'sizes' ) ), "sizes='" . $img->getAttribute( 'sizes' ) . "'" );
 			}
 		}
-		$eager = '/' === $path && 0 === $i;
-		check( "$path photo $name " . ( $eager ? 'is not lazy (it is the hero)' : 'is lazy-loaded' ), $eager ? 'lazy' !== $img->getAttribute( 'loading' ) : 'lazy' === $img->getAttribute( 'loading' ), 'loading=' . $img->getAttribute( 'loading' ) );
+		$eager = in_array( $path, array( '/', '/blog/' ), true ) && 0 === $i;
+		check( "$path photo $name " . ( $eager ? 'is not lazy (it is the first thing on the page)' : 'is lazy-loaded' ), $eager ? 'lazy' !== $img->getAttribute( 'loading' ) : 'lazy' === $img->getAttribute( 'loading' ), 'loading=' . $img->getAttribute( 'loading' ) );
 		$i++;
 	}
 	check( "$path shows no raw [shortcode] text", 0 === preg_match( '/\[(pn_form|fluentform|pn_sermon_video|pn_latest_sermon)[^\]]*\]/', $text ), 'a shortcode is showing as text' );
@@ -224,11 +224,11 @@ check( 'Hero has a small size for phones (600px or less)', (bool) preg_match( '/
 
 // The blog: published posts only, a readable post page, an RSS feed, and a menu link on every page.
 $blog_x = dom( $html_of['/blog/'] );
-// The blog list shows each post's featured image as a small, sized, lazy thumbnail.
-$thumb = $blog_x->query( "//main//*[contains(@class, 'pn-post-card__image')]//img" )->item( 0 );
-check( 'Blog list shows the featured image as a thumbnail', null !== $thumb, 'no thumbnail' );
-check( 'The thumbnail has width, height, srcset and sizes', '' !== (string) $thumb?->getAttribute( 'width' ) && '' !== (string) $thumb?->getAttribute( 'height' ) && '' !== (string) $thumb?->getAttribute( 'srcset' ) && '' !== (string) $thumb?->getAttribute( 'sizes' ), 'missing size attributes' );
-check( 'The thumbnail does not use a full-size file', ! preg_match( '/-scaled\.|\d{4}x\d{3,4}\./', (string) $thumb?->getAttribute( 'src' ) ), (string) $thumb?->getAttribute( 'src' ) );
+// The blog page shows the newest post's featured image, sized.
+$thumb = $blog_x->query( "//main//*[contains(@class, 'pn-blog-feature__image')]//img" )->item( 0 );
+check( 'Blog page shows the newest post\'s featured image', null !== $thumb, 'no picture' );
+check( 'The picture has width, height, srcset and sizes', '' !== (string) $thumb?->getAttribute( 'width' ) && '' !== (string) $thumb?->getAttribute( 'height' ) && '' !== (string) $thumb?->getAttribute( 'srcset' ) && '' !== (string) $thumb?->getAttribute( 'sizes' ), 'missing size attributes' );
+check( 'The picture does not use a full-size file', ! preg_match( '/-scaled\.|-(?:1[1-9]|[2-9]\d)\d\dx\d{3,4}\./', (string) $thumb?->getAttribute( 'src' ) ), (string) $thumb?->getAttribute( 'src' ) );
 check( 'Blog index does not show the draft post', false === strpos( $html_of['/blog/'], 'A draft post' ), 'draft leaked onto the blog' );
 $post_link = (string) $blog_x->query( "//main//h2//a[contains(., 'Welcome to our new website')]" )->item( 0 )?->getAttribute( 'href' );
 check( 'Blog index links to the post', '' !== $post_link, 'no link to the post' );
