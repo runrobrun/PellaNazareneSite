@@ -1,8 +1,10 @@
 # Moving DNS to Cloudflare (INF-3, step one)
 
+**Status:** done 2026-11-07, and cut over on 2026-11-20. The old hosting has been cancelled (by 2026-11-30), so putting the old nameservers back is no longer a way back; see "If something breaks".
+
 This moves the **DNS** for `pellanazarene.org` from DNS Made Easy to Cloudflare, and nothing else. Every record is copied across exactly as it is, with Cloudflare's proxy **off** (grey cloud, "DNS only"), so the old website, church email, staging and everything else keep working as they do today. Putting the new site behind Cloudflare (orange cloud, origin certificate, Full (strict)) happens later, at cutover (`docs/cutover.md` step 6a).
 
-Do it at least a week before cutover, so it has settled and any missed record has shown up. Nobody should notice anything. The way back, at any point, is to put the old nameservers back at the registrar: the DNS Made Easy zone stays untouched until well after cutover.
+Do it at least a week before cutover, so it has settled and any missed record has shown up. Nobody should notice anything. The way back, before cutover, is to put the old nameservers back at the registrar: the DNS Made Easy zone stays untouched until well after cutover.
 
 You need:
 - the **DNS Made Easy** login;
@@ -106,7 +108,11 @@ dig +short staging.pellanazarene.org @1.1.1.1         # the Linode address
 ## If something breaks
 
 - **A single record is missing or wrong:** add or fix it in Cloudflare **DNS → Records**. The change is live within minutes.
-- **Lots is wrong, or email stops:** if DNSSEC is enabled in Cloudflare, first remove its **DS record** at the registrar and wait for the record's cached TTL to expire while Cloudflare continues signing. Then put the old DNS Made Easy nameservers from step 1 back. **Only before cutover:** that zone points at the old host, which has been cancelled (by 2026-11-30), so this no longer brings a website back. The DNS Made Easy zone was never changed, so everything returns to how it was as computers pick up the change, usually within a few hours.
+- **Lots is wrong, or email stops:** repair the Cloudflare zone: **DNS → Records**, against the copy from step 2, except that `pellanazarene.org` must point at the Linode and `www` at `pellanazarene.org`, both proxied. Cloudflare's **Audit Log** shows what changed. **Do not put the old nameservers back:** that zone sends visitors to the old host, which has been cancelled (by 2026-11-30).
+
+### Before cutover only (historical: do not follow)
+
+Until cutover on 2026-11-20 the way back was: if DNSSEC was enabled in Cloudflare, remove its **DS record** at the registrar and wait for the record's cached TTL to expire while Cloudflare continued signing; then put the old DNS Made Easy nameservers from step 1 back. The DNS Made Easy zone had not been changed, so everything returned to how it was, usually within a few hours.
 
 ## Afterwards
 

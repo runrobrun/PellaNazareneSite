@@ -186,11 +186,13 @@ curl -sI https://pellanazarene.org/ | grep -i -E 'x-cache|x-robots'   # run twic
 
 **Going back to the old site is no longer possible:** its hosting was cancelled (by 2026-11-30). If the live site breaks now:
 
-- **After a deploy:** an unhealthy deploy puts itself back on the previous version (`docs/setup.md` section 5). If a problem shows up later, revert the change in a pull request and deploy that.
+- **After a deploy:** if the deploy fails, or the home page or `wp-login.php` fails its check, the deploy *tries* to put the previous code back (`docs/setup.md` section 5). That can fail, it never restores the database, and it does not notice a problem on another page or at Cloudflare. Read the deploy's log in GitHub Actions and open the affected page before assuming it recovered. To undo a change, revert it in a pull request and deploy that.
 - **Lost or damaged content:** the nightly database backups are in `/var/backups/pellanazarene` (14 days), and one is taken before each deploy in `/var/backups/pn-production-db` (the last five). Both are on the live server and cover the database, not uploaded files.
 - **The server itself, or uploaded files:** Linode Backups keeps a copy of the whole disk. A restore brings back staging as well as the live site, so restore to a **new** Linode rather than over this one. No restore has been tried yet (OPS-1).
 
-The plan for the cutover itself, kept for the record:
+### Cutover-day plan (historical: do not follow)
+
+These steps point the domain at hosting that no longer exists. Kept for the record.
 
 Go back if the live site is down or badly broken and the cause is not found within **30 minutes**. A broken form or a wrong photo is not a reason to roll back: fix it on the live site (the phone number on every page covers the gap).
 
