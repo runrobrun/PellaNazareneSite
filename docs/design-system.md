@@ -58,9 +58,10 @@ Heading sizes are fluid (they shrink on phones): `h1` 32 to 52 px, `h2` 26 to 36
 4. **Find your place** (stone): three white cards with a photo, heading, line and "more →" link (New here, Kids, Groups).
 5. **Latest message:** `[pn_latest_sermon layout="feature"]`, the newest published sermon's click-to-load video beside its title, speaker · series, and Watch the message / All sermons buttons.
 6. **What's happening** (stone): the five weekly events as an editable table (when, what, where) and "Full calendar →" to Church Center. **If a weekly time changes, change it here and on the Events page.**
-7. **Give generously:** a line and a rust Give Online button to Church Center.
+7. **From the blog:** the three newest posts as stone cards (picture, title, date, author) and "All posts →". It is its own pattern, `patterns/home-latest-posts.php`, so staff can insert it without resetting the page. It fills itself in, ignores pinned ("sticky") posts, and shows nothing at all while there are no posts. On phones each card is a short row with a small picture. A post without a featured image gets a card without a picture.
+8. **Give generously** (stone): a line and a rust Give Online button to Church Center.
 
-The styles for these sections are at the top of the theme's `style.css` (hero, strip, cards, event list, latest message). Photos use `pn_photo_block()` with the `half` and `card` sizes, which tell the browser how wide they really are.
+The styles for these sections are at the top of the theme's `style.css` (hero, strip, cards, event list, latest message, blog cards). Photos use `pn_photo_block()` with the `half` and `card` sizes, which tell the browser how wide they really are.
 
 ## The other pages
 

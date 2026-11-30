@@ -73,6 +73,12 @@ case "${BREAK:-}" in
 	no-description) break_it wp-content/mu-plugins/pn-seo.php "return pn_seo_shorten( \$text );" "return '';" ;;
 	no-share-image) break_it wp-content/mu-plugins/pn-seo.php "photos/og-default.jpg" "photos/missing.jpg" ;;
 	same-words)  break_it $T/patterns/page-home.php '>Full calendar →</a>' '>Find a group →</a>' ;;
+	posts-heading) break_it $T/inc/sections.php "'pn-from-blog', \$classes" "'pn-nothing', \$classes" ;;
+	posts-sticky) break_it $T/patterns/home-latest-posts.php '"sticky":"ignore"' '"sticky":""' ;;
+	posts-four)  break_it $T/patterns/home-latest-posts.php '"perPage":3' '"perPage":4' ;;
+	posts-sizes) break_it $T/inc/sections.php "pn_photo_sizes( 'post' )" "'100vw'" ;;
+	posts-oldest) break_it $T/patterns/home-latest-posts.php '"order":"desc"' '"order":"asc"' ;;
+	posts-none)  break_it $T/patterns/page-home.php "<?php require __DIR__ . '/home-latest-posts.php'; ?>" "" ;;
 	*) setup_fail "unknown BREAK" ;;
 esac
 
@@ -201,11 +207,26 @@ for _ in $(seq 1 30); do curl -s -o /dev/null "$BASE/" && break; sleep 1; done
 echo "== 4b. The blog starts empty, shows only published posts, and has a feed"
 empty_blog="$(curl -s "$BASE/blog/")"
 expect_contains "an empty blog says so" "$empty_blog" "No posts yet"
+expect_lacks "with no posts, Home has no 'From the blog' heading" "$(curl -s "$BASE/")" "Something to carry into your week"
 wp post create --post_type=post --post_status=publish --post_title="Welcome to our new website" --post_content="We are glad you are here." --post_author=1 --quiet
 blog_post="$(wp post list --post_type=post --name=welcome-to-our-new-website --field=ID)"
 hero_id="$(wp post list --post_type=attachment --meta_key=_pn_photo --meta_value=home-hero --field=ID)"
 PN_POST_ID="$blog_post" PN_IMAGE_ID="$hero_id" wp eval 'set_post_thumbnail( (int) getenv("PN_POST_ID"), (int) getenv("PN_IMAGE_ID") );'
 wp post create --post_type=post --post_status=draft --post_title="A draft post" --post_content="Not ready." --post_author=1 --quiet
+
+echo "== 4b2. Home shows the three newest posts"
+extra=()
+for d in 01 02 03; do extra+=("$(wp post create --post_type=post --post_status=publish --post_title="Old post $d" --post_date="2026-01-$d 08:00:00" --post_content="Words." --post_author=1 --porcelain)"); done
+PN_POST_ID="${extra[0]}" wp eval 'stick_post( (int) getenv("PN_POST_ID") );'   # a pinned old post must not jump the line
+home_posts="$(curl -s "$BASE/" | php -r '$h = stream_get_contents(STDIN); $at = strpos($h, "pn-from-blog"); echo false === $at ? "" : substr($h, $at, strpos($h, "Give generously") - $at);')"
+titles="$(grep -o '<h3 class="wp-block-post-title[^>]*><a[^>]*>[^<]*' <<<"$home_posts" | sed 's/.*>//' | paste -sd, -)"
+expect_eq "the three newest, newest first; no draft, no pinned old post" "$titles" "Welcome to our new website,Old post 03,Old post 02"
+expect_contains "with a link to every post" "$home_posts" '<a href="/blog/">All posts →</a>'
+expect_contains "each title links to its post" "$home_posts" "href=\"$BASE/welcome-to-our-new-website/\""
+card_img="$(grep -o '<img[^>]*wp-post-image[^>]*>' <<<"$home_posts")"
+expect_contains "its picture waits until it is near the screen" "$card_img" 'loading="lazy"'
+expect_contains "...and phones are told to fetch a small one" "$card_img" '(max-width: 781px) 240px'
+wp post delete "${extra[@]}" --force --quiet
 
 echo "== 4c. Google Analytics: the live site only"
 tag_count() { grep -o 'googletagmanager.com/gtag/js' <<<"$1" | wc -l | tr -d ' '; }

@@ -200,6 +200,13 @@ Asked for on 2026-11-06: the pages after the home page should use its accent col
 - **On staging after merge:** the pages must be reset to the new patterns, which **replaces any staff edits on those pages**: `PN_WP_USER=pn-staging-php PN_NGINX_CACHE_DIR=/var/cache/nginx/pellanazarene-staging scripts/create-pages.sh /var/www/staging/public --replace new-here about-us kids giving contact resources events small-groups prayer privacy` (done 2026-11-06, as `www-data` before the server moved to separate users).
 - **Staff to confirm:** the new headlines and one-line intros in each page header (they are the only new words), and "At the church" as the place for the weekly events on the Events page (as on the home page).
 
+### FE-7 "From the blog" on the home page · S · review
+Asked for on 2026-11-30: show the latest blog posts on the home page, so the weekly companion posts are seen without opening the menu.
+- **Done in the FE-7 PR:** `patterns/home-latest-posts.php` (core blocks: the three newest posts with picture, title, date and author, and "All posts →"), also part of `patterns/page-home.php`, between What's happening and Give generously, which is now a stone band so the backgrounds keep alternating. With no posts the whole section is left out; pinned posts don't jump the line; pictures are lazy-loaded with their own `sizes` (`post` in `pn_photo_sizes()`). Theme 0.5.0.
+- Tested here: page suite 974/974 (with six new deliberate breaks, each shown to fail), theme suite 106/106, axe with 0 violations and a visible focus ring at every stop, all 76 home blocks valid in the editor, PHPCS and ShellCheck clean; looked at in a browser at 1280, 820, 390 and 320 px; security review: no findings. Lighthouse mobile on the same local server, median of three, before → after: score 95 → 95, LCP 2.78 → 2.78 s, CLS 0 → 0, page weight 450 → 462 KB.
+- **On staging and production after deploy, without resetting staff edits:** edit the Home page, click the "Give generously" band, **Add before**, insert the pattern **From the blog** (Patterns → Pella Nazarene), then set the Give generously band's background to **Stone** and save. Do not use `create-pages.sh --replace home` for this: it would replace staff edits.
+- **Staff to confirm:** the heading, "Something to carry into your week" (the only new words).
+
 ### FEAT-1 Sermons: finish and polish · L · doing (speaker photos in review)
 Sermon content comes from the YouTube import (MIG-6), not the old site.
 Finish `pn-sermons`: archive and single templates, series/speaker/scripture browsing, search and filters, YouTube auto-import via cron.
