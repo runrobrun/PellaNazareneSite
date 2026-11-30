@@ -193,7 +193,7 @@ foreach ( $give as $h ) {
 $contact = main_text( dom( $html_of['/contact/'] ) );
 check( 'Contact hours are Mon 2-5, Wed 4-7 and Fri 9-12', (bool) preg_match( '/Monday 2.{1,3}5\s*PM, Wednesday 4.{1,3}7\s*PM, Friday 9\s*AM.{1,3}12\s*PM Central/u', $contact ), 'hours text not found' );
 // Photos in total, the hero preload, and that the files really are served as WebP.
-$expected_photos = array( '/' => 5, '/new-here/' => 3, '/about-us/' => 7, '/kids/' => 3, '/giving/' => 0, '/contact/' => 0, '/resources/' => 0, '/events/' => 0, '/small-groups/' => 1, '/blog/' => 1, '/prayer/' => 0, '/privacy/' => 0 );
+$expected_photos = array( '/' => 6, '/new-here/' => 3, '/about-us/' => 7, '/kids/' => 3, '/giving/' => 0, '/contact/' => 0, '/resources/' => 0, '/events/' => 0, '/small-groups/' => 1, '/blog/' => 1, '/prayer/' => 0, '/privacy/' => 0 ); // Home's sixth is the newest blog post's picture.
 foreach ( $expected_photos as $path => $n ) {
 	$found = dom( $html_of[ $path ] )->query( "//main//img[not(ancestor::*[contains(@class, 'pn-video')])]" )->length;
 	check( "$path shows $n photo(s)", $n === $found, "$found found" );

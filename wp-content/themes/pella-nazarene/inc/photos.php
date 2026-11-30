@@ -94,6 +94,7 @@ function pn_photo_sizes( string $variant ): string {
 		'avatar' => '(max-width: 781px) 100vw, 216px',
 		'half'   => '(max-width: 781px) 100vw, 560px',
 		'card'   => '(max-width: 781px) 100vw, 380px',
+		'post'   => '(max-width: 781px) 240px, 420px',
 	);
 	return $sizes[ $variant ] ?? '';
 }

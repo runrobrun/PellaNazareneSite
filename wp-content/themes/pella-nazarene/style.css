@@ -2,7 +2,7 @@
 Theme Name:   Pella Nazarene
 Description:  Child theme of Twenty Twenty-Five for pellanazarene.org.
 Template:     twentytwentyfive
-Version:      0.4.0
+Version:      0.5.0
 Requires PHP: 8.1
 Text Domain:  pella-nazarene
 */
@@ -268,6 +268,81 @@ p.is-style-eyebrow + h2.wp-block-heading {
 		width: auto;
 		padding: 0;
 		border: 0;
+	}
+}
+
+/* "From the blog": the three newest posts. The whole card is the title's link; on phones each card is a short row
+   with a small square picture. */
+.wp-block-post-template.pn-blog-cards {
+	gap: clamp(1rem, 2.5vw, 2rem);
+	margin-top: 2rem;
+}
+
+.pn-blog-cards > li {
+	display: flex;
+}
+
+.pn-blog-card {
+	position: relative;
+	flex: 1;
+	min-width: 0;
+	border-radius: 12px;
+	overflow: hidden;
+}
+
+.pn-blog-card > .pn-blog-card__body {
+	margin-block-start: 0;
+	padding: 1.5rem;
+}
+
+.pn-blog-card .wp-block-post-title {
+	margin: 0;
+}
+
+.pn-blog-card .wp-block-post-title a {
+	text-decoration: none;
+}
+
+.pn-blog-card .wp-block-post-title a:hover {
+	text-decoration: underline;
+}
+
+.pn-blog-card .wp-block-post-title a::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+}
+
+.pn-blog-card__meta {
+	margin-block-start: 0.75rem;
+	gap: 0.25rem 0.75rem;
+	color: var(--wp--preset--color--accent-4);
+}
+
+@media (max-width: 781px) {
+	.wp-block-post-template.pn-blog-cards {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.pn-blog-card {
+		display: flex;
+	}
+
+	.pn-blog-card > .pn-blog-card__image.wp-block-post-featured-image {
+		flex: 0 0 120px;
+		width: 120px;
+		margin: 0;
+		aspect-ratio: auto !important;
+	}
+
+	.pn-blog-card > .pn-blog-card__image img {
+		height: 100% !important;
+	}
+
+	.pn-blog-card > .pn-blog-card__body {
+		flex: 1;
+		min-width: 0;
+		padding: 1rem 1.25rem;
 	}
 }
 
