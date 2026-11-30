@@ -2,7 +2,9 @@
 
 The plan for switching the live address from the old Ministry Designs site to the new site on the Linode server (MIG-9). Work through it top to bottom and tick each box. Nothing here is done automatically.
 
-The short version: build the live site on the Linode **beside** the old one, copy the reviewed content over from staging, test it privately, then change two DNS records. The old site stays untouched and paid for, so going back is the same two DNS records changed back.
+**Status:** the switch was made on 2026-11-20 and the old hosting has been cancelled (by 2026-11-30), so there is no old site to go back to. What is left is under "Afterwards".
+
+The short version, as planned: build the live site on the Linode **beside** the old one, copy the reviewed content over from staging, test it privately, then change two DNS records. The old site stays untouched and paid for, so going back is the same two DNS records changed back.
 
 ## Fill in before you start
 
@@ -16,7 +18,7 @@ Write the answers here (no passwords; say where the password lives instead).
 | Linode server IP (IPv4, and IPv6 if used) | _TBD_ |
 | Cutover date and time | **Friday 2026-11-20, morning** (decided 2026-11-17; see "When") |
 | Who runs it / who on staff decides go or no-go | Rob Hammann, both (Rob is the church office and its tech support) |
-| Old site kept until | Cutover date + 60 days |
+| Old site kept until | Planned: cutover date + 60 days. Cancelled early by Rob, by 2026-11-30 |
 
 ## Decisions to make first
 
@@ -43,7 +45,7 @@ Every **must** box ticked, or the date moves. **Should** boxes can slip past lau
 
 **Should**
 - [x] Production deploys from GitHub set up but still switched off (`docs/setup.md` section 5: a separate production key, the `production` environment with required reviewers). Step 2 deploys by hand; automatic deploys are switched on after the switch (step 7). Done 2026-11-20 at the switch: `production` environment with Rob as required reviewer, `main` only, its own `DEPLOY_USER`, `DEPLOY_HOST`, known hosts and production key.
-- [ ] Off-server backups and one restore tried on staging (OPS-1).
+- [ ] Off-server backups and one restore tried on staging (OPS-1). 2026-11-30: Linode Backups is on (latest 2026-11-29, reported by Rob); no restore tried yet.
 - [ ] Uptime monitor on the home page and `wp-login.php` (OPS-2).
 - [ ] Performance numbers recorded on staging (PERF-1).
 
@@ -173,7 +175,7 @@ curl -sI https://pellanazarene.org/ | grep -i -E 'x-cache|x-robots'   # run twic
 
 - [x] The browser checks from step 5 again, now on a phone over cellular too. 2026-11-20: pages and forms checked on a phone.
 - [x] Google Analytics: the four checks in `docs/analytics.md` (tag once in the source, Realtime shows your visit, absent when signed in, absent on staging). 2026-11-20: tag once in the source, Realtime showed the visit, absent when signed in and on staging.
-- [ ] Search and sharing: the five launch steps in `docs/seo.md` (submit `https://pellanazarene.org/wp-sitemap.xml`, check the source, share a link to yourself, Google Business Profile, "Discourage search engines" off). 2026-11-20: sitemap submitted, Search Console shows Success; robots.txt open. Still to confirm: shared-link preview, Google Business Profile link, "Discourage search engines" off.
+- [ ] Search and sharing: the five launch steps in `docs/seo.md` (submit `https://pellanazarene.org/wp-sitemap.xml`, check the source, share a link to yourself, Google Business Profile, "Discourage search engines" off). 2026-11-20: sitemap submitted, Search Console shows Success; robots.txt open. 2026-11-30: "Discourage search engines" is off, and the home page has its share title and image tags. Still to confirm: shared-link preview, Google Business Profile link.
 - [x] Staging still asks for a password and still says `noindex`. 2026-11-20: 401 with `X-Robots-Tag: noindex, nofollow, noarchive`.
 - [x] Real visitor addresses reach the site through Cloudflare: load the home page from your phone (cellular), then on the server `sudo tail -3 /var/log/nginx/access.log` shows your phone's address (the one https://ifconfig.me shows on the phone), not one from the ranges at https://www.cloudflare.com/ips/. Otherwise the login throttle and the forms' spam limit would treat every visitor as one. (SEC-4, finding 3) 2026-11-20: a request from the Mac was logged with the Mac's own public address, not a Cloudflare one.
 - [x] The SSL Labs and security-headers checks from `docs/security-scan.md` section 3 on `pellanazarene.org`: SSL Labs A or better. HSTS is not on yet (it comes a week later, under "Afterwards"), so A, not A+, is expected now. 2026-11-20: SSL Labs **A** on all four Cloudflare addresses, after setting Cloudflare's **Minimum TLS Version to 1.2** (it allowed 1.0 and 1.1, which capped the grade at B). The live site sends the same security headers that scored A on staging.
@@ -181,6 +183,14 @@ curl -sI https://pellanazarene.org/ | grep -i -E 'x-cache|x-robots'   # run twic
 - [x] Tell staff the new site is live and that edits now happen at `pellanazarene.org/wp-admin`. 2026-11-20: the four pastors (Authors) emailed how to sign in, set their own password and turn on two-factor.
 
 ## If it goes wrong: rollback
+
+**Going back to the old site is no longer possible:** its hosting was cancelled (by 2026-11-30). If the live site breaks now:
+
+- **After a deploy:** an unhealthy deploy puts itself back on the previous version (`docs/setup.md` section 5). If a problem shows up later, revert the change in a pull request and deploy that.
+- **Lost or damaged content:** the nightly database backups are in `/var/backups/pellanazarene` (14 days), and one is taken before each deploy in `/var/backups/pn-production-db` (the last five). Both are on the live server and cover the database, not uploaded files.
+- **The server itself, or uploaded files:** Linode Backups keeps a copy of the whole disk. A restore brings back staging as well as the live site, so restore to a **new** Linode rather than over this one. No restore has been tried yet (OPS-1).
+
+The plan for the cutover itself, kept for the record:
 
 Go back if the live site is down or badly broken and the cause is not found within **30 minutes**. A broken form or a wrong photo is not a reason to roll back: fix it on the live site (the phone number on every page covers the gap).
 
@@ -193,18 +203,19 @@ If edits were made on the new site before rolling back, they are kept there; not
 ## Afterwards
 
 **Next day**
-- [ ] Raise the DNS TTL back to an hour or more.
-- [ ] Refresh staging from the live site (INF-2), so staging matches what is live again.
-- [ ] Confirm last night's database backup is in `/var/backups/pellanazarene` and the sermon check ran (Sermons in the admin).
+- [x] Raise the DNS TTL back to an hour or more. Not needed: the records are proxied, so Cloudflare sets their TTL (Auto).
+- [ ] Refresh staging from the live site (INF-2), so staging matches what is live again. 2026-11-30: not done; staging has two published posts, live has four.
+- [x] Confirm last night's database backup is in `/var/backups/pellanazarene` and the sermon check ran (Sermons in the admin). 2026-11-30: a backup every night since 2026-11-19; sermons are in through 2026-11-29.
 
 **For two weeks**
-- [ ] Search Console → **Pages**: look at "Not found (404)" every few days. An old address with real visitors gets a row in `deploy/redirects/expected.csv` and a rule (`docs/redirects.md`, "Changing the rules").
+- [ ] Search Console → **Pages**: look at "Not found (404)" every few days. An old address with real visitors gets a row in `deploy/redirects/expected.csv` and a rule (`docs/redirects.md`, "Changing the rules"). 2026-11-30: the sermon speaker, series and scripture pages were 404s; fixed the same day (MIG-6c). `/resolutions-or-new-rhythms/` was the most requested missing page (55, live and staging logs together) and has no redirect. Watch until 2026-12-04.
 - [ ] The server's own list of missing pages, most requested first:
   ```bash
   sudo awk '$9 == 404 {print $7}' /var/log/nginx/access.log | sort | uniq -c | sort -rn | head -20
   ```
-- [ ] Turn on HSTS once HTTPS has been fine for a week (`docs/setup.md`, Nginx section). Then re-test `pellanazarene.org` on SSL Labs and securityheaders.com: expect A+ on both, and record it in `docs/security-scan.md`.
+- [ ] Turn on HSTS once HTTPS has been fine for a week (`docs/setup.md`, Nginx section). Then re-test `pellanazarene.org` on SSL Labs and securityheaders.com: expect A+ on both, and record it in `docs/security-scan.md`. 2026-11-30: due, not on yet.
 
 **After 60 days**
-- [ ] With staff agreement, cancel the old hosting. Keep the backup from step 6.
+- [x] With staff agreement, cancel the old hosting. Keep the backup from step 6. Cancelled by Rob, by 2026-11-30, earlier than planned.
+- [ ] Open the old site's backup from step 6 and check it is readable: it is now the only copy of the old site.
 - [ ] Mark MIG-9 done in `docs/backlog.md`.

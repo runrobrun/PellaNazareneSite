@@ -106,10 +106,10 @@ dig +short staging.pellanazarene.org @1.1.1.1         # the Linode address
 ## If something breaks
 
 - **A single record is missing or wrong:** add or fix it in Cloudflare **DNS → Records**. The change is live within minutes.
-- **Lots is wrong, or email stops:** if DNSSEC is enabled in Cloudflare, first remove its **DS record** at the registrar and wait for the record's cached TTL to expire while Cloudflare continues signing. Then put the old DNS Made Easy nameservers from step 1 back. The DNS Made Easy zone was never changed, so everything returns to how it was as computers pick up the change, usually within a few hours.
+- **Lots is wrong, or email stops:** if DNSSEC is enabled in Cloudflare, first remove its **DS record** at the registrar and wait for the record's cached TTL to expire while Cloudflare continues signing. Then put the old DNS Made Easy nameservers from step 1 back. **Only before cutover:** that zone points at the old host, which has been cancelled (by 2026-11-30), so this no longer brings a website back. The DNS Made Easy zone was never changed, so everything returns to how it was as computers pick up the change, usually within a few hours.
 
 ## Afterwards
 
 - [ ] `docs/cutover.md`: the DNS host row says Cloudflare and where its login is kept. Decision 1 is (a). The "DNS already moved and settled" box is ticked.
 - [ ] `docs/runbook.md` access list: the Cloudflare account owner and second admin.
-- [ ] Keep DNS Made Easy paid and untouched until 60 days after cutover, the same as the old site. Then cancel it.
+- [ ] Cancel DNS Made Easy if it is still paid for. Planned for 60 days after cutover, with the old site; the old site has been cancelled (by 2026-11-30), so its zone is no longer a way back. Keep the **domain registration** (Domain.com / Network Solutions): that is a separate account.
