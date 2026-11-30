@@ -89,6 +89,8 @@ case "${BREAK:-}" in
 	blog-tile)   break_it $T/inc/blog.php "pn-blog-tile" "pn-none" ;;
 	blog-face)   break_it $T/inc/blog.php "pn_photo_id( 'staff-' . \$slug )" "0" ;;
 	blog-speaker) break_it $T/inc/blog.php '$term ? PN_Sermons\Speakers::photo_id( $term )' '$term ? 0' ;;
+	blog-lead)   break_it $T/inc/photos.php "add_action( 'template_redirect', 'pn_blog_lead_image_id' );" "" ;;
+	blog-grid-sizes) break_it $T/inc/sections.php "'pn-blog-grid__image'    => 'grid'" "'pn-blog-grid__image'    => 'card'" ;;
 	blog-lazy)   break_it $T/inc/photos.php '|| pn_blog_lead_image_id() ||' '||' ;;
 	*) setup_fail "unknown BREAK" ;;
 esac
@@ -264,6 +266,16 @@ expect_contains "...the Speaker's photo, small" "$face" "staff-rob-hammann-150x1
 expect_contains "...or the staff photo" "$face" "staff-floyd-ware-150x150.webp"
 expect_contains "...decorative: the name is beside it" "$face" 'alt=""'
 expect_contains "...and lazy" "$face" 'loading="lazy"'
+# The newest post has no picture, an older one does: that older picture is below the fold, so it stays lazy.
+bare="$(wp post create --post_type=post --post_status=publish --post_title="Newest, no picture" --post_content="Words." --post_author=1 --post_date="2026-06-01 08:00:00" --porcelain)"
+wp post update "$blog_post" --post_date="2026-05-01 08:00:00" --quiet
+bare_blog="$(blog_main /blog/)"
+expect_eq "(the newest post really has no picture)" "$(card_titles 2 <<<"$bare_blog")" "Newest, no picture"
+older_img="$(grep -o '<img[^>]*wp-post-image[^>]*>' <<<"$bare_blog")"
+expect_contains "with no picture on the newest post, an older one stays lazy" "$older_img" 'loading="lazy"'
+expect_contains "...and is asked for at its card's width at each number of columns" "$older_img" '(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 380px'
+expect_lacks "...and nothing is preloaded" "$(curl -s "$BASE/blog/")" 'rel="preload" as="image"'
+wp post delete "$bare" --force --quiet
 blog_page="$(wp option get page_for_posts)"
 wp post update "$blog_page" --post_title="Faith & Friends" --quiet
 expect_contains "the heading is the Blog page's own title" "$(blog_main /blog/)" 'pn-page-header__title">Faith &#038; Friends'

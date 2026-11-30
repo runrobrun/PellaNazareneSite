@@ -68,7 +68,7 @@ add_filter(
 	function ( $html, $block ) {
 		$kinds   = array(
 			'pn-blog-card__image'    => 'post', // home page strip.
-			'pn-blog-grid__image'    => 'card',
+			'pn-blog-grid__image'    => 'grid',
 			'pn-blog-feature__image' => 'feature',
 		);
 		$classes = explode( ' ', (string) ( $block['attrs']['className'] ?? '' ) );

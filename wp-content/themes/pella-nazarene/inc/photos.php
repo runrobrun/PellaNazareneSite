@@ -96,6 +96,7 @@ function pn_photo_sizes( string $variant ): string {
 		'card'    => '(max-width: 781px) 100vw, 380px',
 		'post'    => '(max-width: 781px) 240px, 420px',
 		'feature' => '(max-width: 781px) 100vw, 700px',
+		'grid'    => '(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 380px', // the blog grid's columns in style.css.
 	);
 	return $sizes[ $variant ] ?? '';
 }
@@ -219,10 +220,19 @@ add_filter(
 	}
 );
 
-/** The picture of the blog's newest post (the large card on its first page), or 0. */
+/**
+ * The picture of the blog's newest post (the large card on its first page), or 0. Worked out once, before the page
+ * is drawn: while it is, inc/blog.php cuts the list of posts in two, and the first one left may not be the newest.
+ */
 function pn_blog_lead_image_id(): int {
-	return is_home() && ! is_front_page() && ! is_paged() ? (int) get_post_thumbnail_id( $GLOBALS['wp_query']->posts[0] ?? 0 ) : 0;
+	static $id = null;
+	if ( null === $id ) {
+		$post = is_home() && ! is_front_page() && ! is_paged() ? ( $GLOBALS['wp_query']->posts[0] ?? null ) : null;
+		$id   = $post ? (int) get_post_thumbnail_id( $post ) : 0;
+	}
+	return $id;
 }
+add_action( 'template_redirect', 'pn_blog_lead_image_id' );
 
 // The home page's photo and the blog's large picture are the largest things above the fold: fetch them first, at the
 // size the page will use.
