@@ -15,32 +15,9 @@ class Post_Types {
 	}
 
 	public static function register(): void {
-		register_post_type(
-			self::POST_TYPE,
-			array(
-				'labels'        => array(
-					'name'          => __( 'Sermons', 'pn-sermons' ),
-					'singular_name' => __( 'Sermon', 'pn-sermons' ),
-					'add_new_item'  => __( 'Add New Sermon', 'pn-sermons' ),
-					'edit_item'     => __( 'Edit Sermon', 'pn-sermons' ),
-					'all_items'     => __( 'All Sermons', 'pn-sermons' ),
-				),
-				'public'        => true,
-				'has_archive'   => 'sermons',
-				'rewrite'       => array(
-					'slug'       => 'sermons',
-					'with_front' => false,
-				),
-				'menu_icon'     => 'dashicons-microphone',
-				'menu_position' => 5,
-				'show_in_rest'  => true,
-				'supports'      => array( 'title', 'editor', 'excerpt', 'thumbnail', 'custom-fields' ),
-				'template'      => array(
-					array( 'core/paragraph', array( 'placeholder' => __( 'Optional: a short summary of the message.', 'pn-sermons' ) ) ),
-				),
-			)
-		);
-
+		// The taxonomies come before the post type: their addresses sit under /sermons/ too, and WordPress tries rewrite rules in
+		// the order things are registered. The other way round, the post type's attachment rule (sermons/x/y) matches
+		// /sermons/speaker/x/ first, and every speaker, series, and scripture page is a 404.
 		$taxonomies = array(
 			'pn_series'    => array( __( 'Series', 'pn-sermons' ), __( 'Series', 'pn-sermons' ), 'sermons/series', true ),
 			'pn_speaker'   => array( __( 'Speakers', 'pn-sermons' ), __( 'Speaker', 'pn-sermons' ), 'sermons/speaker', false ),
@@ -67,6 +44,32 @@ class Post_Types {
 				)
 			);
 		}
+
+		register_post_type(
+			self::POST_TYPE,
+			array(
+				'labels'        => array(
+					'name'          => __( 'Sermons', 'pn-sermons' ),
+					'singular_name' => __( 'Sermon', 'pn-sermons' ),
+					'add_new_item'  => __( 'Add New Sermon', 'pn-sermons' ),
+					'edit_item'     => __( 'Edit Sermon', 'pn-sermons' ),
+					'all_items'     => __( 'All Sermons', 'pn-sermons' ),
+				),
+				'public'        => true,
+				'has_archive'   => 'sermons',
+				'rewrite'       => array(
+					'slug'       => 'sermons',
+					'with_front' => false,
+				),
+				'menu_icon'     => 'dashicons-microphone',
+				'menu_position' => 5,
+				'show_in_rest'  => true,
+				'supports'      => array( 'title', 'editor', 'excerpt', 'thumbnail', 'custom-fields' ),
+				'template'      => array(
+					array( 'core/paragraph', array( 'placeholder' => __( 'Optional: a short summary of the message.', 'pn-sermons' ) ) ),
+				),
+			)
+		);
 
 		$meta = array(
 			'pn_youtube_id'     => 'YouTube video ID',
