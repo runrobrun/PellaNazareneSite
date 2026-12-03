@@ -29,6 +29,7 @@ bash /repo/scripts/create-pages.sh "$W" >/dev/null
 bash /repo/scripts/create-pages.sh "$W" --draft running >/dev/null
 running_id="$(wp eval 'echo get_page_by_path( "running" )->ID;')"
 wp post update "$running_id" --post_status=publish --post_content="$(wp post get "$running_id" --field=post_content | sed 's#forms.gle/REPLACE-WITH-SIGNUP-FORM#forms.gle/pn-test-signup#g')" --quiet
+# shellcheck disable=SC2016  # the PHP for `wp eval` is deliberately single-quoted
 wp post create --post_type=page --post_title="Lamppost banners" --post_name=running-banners --post_status=publish --post_content="$(wp eval 'foreach ( array( "strip", "feature" ) as $s ) { echo WP_Block_Patterns_Registry::get_instance()->get_registered( "pella-nazarene/running-banner-$s" )["content"]; }')" --quiet
 # BREAK_BLOCK=1 (a test of the test) puts markup the editor rejects on the Kids page.
 [[ -z "${BREAK_BLOCK:-}" ]] || wp post update "$(wp post list --post_type=page --name=kids --field=ID)" --post_content='<!-- wp:separator --><div class="wp-block-separator">not a separator</div><!-- /wp:separator -->' --quiet

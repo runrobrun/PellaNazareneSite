@@ -222,6 +222,12 @@ running_id="$(sed -n "s/.*Created 'running' as a draft (page \([0-9]*\)).*/\1/p"
 expect_contains "(made again from the pattern for the next checks)" "$(wp post get "$running_id" --field=post_content)" "Ready to run with us?"
 expect_contains "an unknown draft page is refused" "$(create --draft nonsense)" "Unknown draft page 'nonsense'"
 expect_contains "--draft with no name is refused" "$(create --draft)" "--draft needs at least one page name"
+kids_id="$(wp post list --post_type=page --name=kids --field=ID)"
+wp post update "$kids_id" --post_content="<!-- wp:paragraph --><p>Kids staff edit</p><!-- /wp:paragraph -->" --quiet
+expect_contains "--replace kids --draft (no draft name) is refused" "$(create --replace kids --draft)" "--draft needs at least one page name"
+expect_contains "--replace --draft running (no page to replace) is refused" "$(create --replace --draft running)" "--replace needs at least one page name"
+expect_contains "...and neither one changed anything" "$(wp post get "$kids_id" --field=post_content)" "Kids staff edit"
+create --replace kids >/dev/null
 expect_contains "it cannot be --replace'd into a published page" "$(create --replace running)" "Unknown page 'running'"
 
 echo "== 2c. The two Lamppost Running home banners are ready to insert, and not on Home yet"
@@ -399,6 +405,14 @@ wp post update "$running_id" --post_content="$live_running <!-- wp:paragraph -->
 expect_eq "a live page is never taken down by the check" "$(wp post get "$running_id" --field=post_status)" "publish"
 expect_eq "...but the editor will not save a placeholder onto it" "$(PN_ID="$running_id" wp eval 'wp_set_current_user(1); $r = new WP_REST_Request("POST", "/wp/v2/pages/" . getenv("PN_ID")); $r->set_param("content", get_post((int) getenv("PN_ID"))->post_content); $x = rest_do_request($r); echo $x->is_error() ? $x->as_error()->get_error_code() : "ok";')" "pn_placeholder"
 wp post update "$running_id" --post_content="$live_running" --quiet
+for field in title excerpt; do
+	other=$([[ $field == title ]] && echo excerpt || echo title)
+	held="$(wp post create --post_type=post --post_status=draft "--post_$other=Fine" "--post_$field=Sign up: REPLACE-WITH-LINK" --post_content="Clean text." --porcelain)"
+	expect_eq "a placeholder in the $field alone also stops publishing in the editor" "$(PN_ID="$held" wp eval 'wp_set_current_user(1); $r = new WP_REST_Request("POST", "/wp/v2/posts/" . getenv("PN_ID")); $r->set_param("status", "publish"); $x = rest_do_request($r); echo $x->is_error() ? $x->as_error()->get_error_code() : "ok";')" "pn_placeholder"
+	wp post update "$held" --post_status=publish --quiet
+	expect_eq "...and from WP-CLI ($field)" "$(wp post get "$held" --field=post_status)" "draft"
+	wp post delete "$held" --force --quiet
+done
 held="$(wp post create --post_type=post --post_status=publish --post_title="Placeholder post" --post_content="See https://forms.gle/REPLACE-WITH-FORM" --porcelain)"
 expect_eq "a post with a placeholder is held back too" "$(wp post get "$held" --field=post_status)" "draft"
 wp post delete "$held" --force --quiet
