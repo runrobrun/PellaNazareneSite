@@ -30,7 +30,7 @@ PN_WP_USER=pn-staging-php PN_NGINX_CACHE_DIR=/var/cache/nginx/pellanazarene-stag
 
 It prints `Created 'running' as a draft (page N)`. Running it again prints `Kept 'running'`. To look at it, sign in to staging and open **Pages → Lamppost Running → Preview**. The address `/running/` answers 404 to visitors until the page is published. That's intended.
 
-To preview a banner without changing Home, start a new draft page, insert **Patterns → Pella Nazarene → "Lamppost Running banner A"** (or B), preview it, and then delete the draft.
+To preview a banner without changing Home, start a new draft page, insert **Patterns → Pella Nazarene → "Lamppost Running banner A"** (or B), preview it, and then delete the draft. To try the placement on staging's Home, follow launch-day step 5 below, then remove the banner(s) and update Home again.
 
 ## Launch day: Sun, Dec 20
 
@@ -44,9 +44,10 @@ On the **live site**, after the production deploy of this change has been approv
 2. **Put in the sign-up link.** Open **Pages → Lamppost Running**. Replace `https://forms.gle/REPLACE-WITH-SIGNUP-FORM` on **both** buttons ("Sign up by Jan 24" at the top, "Sign up now" at the bottom) with the Google Form link. Until you do, **Publish** fails with "This still has a placeholder…". That's the guard doing its job.
 3. **Check the open items below**, and update any that have been settled.
 4. **Publish** the page.
-5. **Add the banner(s)** to Home. Open **Pages → Home** and use the block inserter's **Patterns → Pella Nazarene**:
-   - **A (strip):** select the hero (the first block) and choose **Add before**, then insert **"Lamppost Running banner A"**.
-   - **B (feature):** select the navy "Sundays · … · Get directions" bar and choose **Add after**, then insert **"Lamppost Running banner B"**.
+5. **Add the banner(s)** to Home. Open **Pages → Home** and open **List View** (the icon with three lines at the top left). Select blocks **in List View**, not by clicking them on the page: a click on the page selects the innermost block (a heading or a photo inside the hero), and a banner added next to that ends up inside the hero.
+   - **A (strip):** in List View, select the **first top-level Group** (the hero; it's not indented). Choose **⋮ → Add before**. With the new empty block still selected, open the inserter's **Patterns → Pella Nazarene** and click **"Lamppost Running banner A"**.
+   - **B (feature):** in List View, select the **top-level Group** for the navy "Sundays · … · Get directions" bar (the one right after the hero, not indented). Choose **⋮ → Add after**, then insert **"Lamppost Running banner B"** the same way.
+   - **Check List View before you save.** Each banner is a top-level Group, at the same indent as the hero. A is first and B comes right after the Sundays bar. If there's an **empty Paragraph** next to a banner, delete it: it adds a white gap on the page (above the strip, if it's on top).
    - Both at once is fine during the sign-up push (Dec 20 to Jan 24). After that, keep only A.
    - Don't use `create-pages.sh --replace home` for this. It would wipe staff edits to Home.
 6. **Update** Home, then **clear the page cache**. Saving doesn't clear it: visitors keep seeing the old Home for up to an hour, and anyone who tried `/running/` in the last minute keeps getting the 404. On the server as `deploy`: `sudo /usr/local/sbin/pn-clear-cache production`. Then open Home and `pellanazarene.org/running` signed out (a private window) and on a phone.
