@@ -4,6 +4,7 @@
  *
  * Safe to re-run: a page that already exists is left alone, so nothing staff have edited is overwritten.
  * To deliberately replace a page with the pattern's current text, name it: create-pages.sh --replace about-us
+ * Pages that are not live yet (FE-9) are only made when named, and only as drafts: create-pages.sh --draft running
  *
  * @package pella-nazarene
  */
@@ -39,16 +40,33 @@ $pn_descriptions = array(
 	'blog'         => 'News and encouragement from Pella Church of the Nazarene.',
 	'prayer'       => 'Share a prayer request with the pastors of Pella Church of the Nazarene. It is emailed to our pastors and not kept on this website.',
 	'privacy'      => 'How the Pella Nazarene website handles your information: messages, prayer requests, Google Analytics, videos and photos.',
+	'running'      => 'Lamppost Running: a 12-week Saturday group for running or walking, Bible study, and friendship, finishing together at the Klompen Classic 5K.',
+);
+
+// Pages that are not live yet. A normal run never makes them; "--draft <name>" makes one as a draft, and staff publish
+// it from the editor when it is ready (docs/running.md). An existing one is never touched.
+$pn_draft_pages = array(
+	'running' => 'Lamppost Running',
 );
 
 if ( 'pella-nazarene' !== get_stylesheet() ) {
 	WP_CLI::error( 'The Pella Nazarene theme is not active here.' );
 }
 
-$pn_replace = array_map( 'strval', (array) ( $args ?? array() ) );
-foreach ( $pn_replace as $pn_slug ) {
-	if ( ! isset( $pn_pages[ $pn_slug ] ) ) {
-		WP_CLI::error( "Unknown page '$pn_slug'. Pages: " . implode( ', ', array_keys( $pn_pages ) ) );
+// create-pages.sh passes "--replace a b" as "a b" and "--draft a" as "draft:a".
+$pn_replace = array();
+$pn_drafts  = array();
+foreach ( array_map( 'strval', (array) ( $args ?? array() ) ) as $pn_arg ) {
+	if ( str_starts_with( $pn_arg, 'draft:' ) ) {
+		$pn_slug = substr( $pn_arg, 6 );
+		if ( ! isset( $pn_draft_pages[ $pn_slug ] ) ) {
+			WP_CLI::error( "Unknown draft page '$pn_slug'. Draft pages: " . implode( ', ', array_keys( $pn_draft_pages ) ) );
+		}
+		$pn_drafts[] = $pn_slug;
+	} elseif ( ! isset( $pn_pages[ $pn_arg ] ) ) {
+		WP_CLI::error( "Unknown page '$pn_arg'. Pages: " . implode( ', ', array_keys( $pn_pages ) ) );
+	} else {
+		$pn_replace[] = $pn_arg;
 	}
 }
 
@@ -131,6 +149,36 @@ foreach ( $pn_pages as $pn_slug => $pn_title ) {
 	}
 	$pn_ids[ $pn_slug ] = $pn_id;
 	WP_CLI::log( "Created '$pn_slug'." );
+}
+
+foreach ( $pn_drafts as $pn_slug ) {
+	// Any page with this address (draft or published), one in the trash, or a media item already using the name.
+	if ( get_page_by_path( $pn_slug, OBJECT, array( 'page', 'attachment' ) ) || get_page_by_path( $pn_slug . '__trashed', OBJECT, 'page' ) ) {
+		WP_CLI::log( "Kept '$pn_slug' (already exists, or in the trash; it is never replaced or published from here)." );
+		continue;
+	}
+	$pn_file = get_theme_file_path( "patterns/page-$pn_slug.php" );
+	if ( ! is_file( $pn_file ) ) {
+		WP_CLI::error( "Missing pattern file for '$pn_slug'." );
+	}
+	ob_start();
+	include $pn_file;
+	$pn_content = trim( (string) ob_get_clean() );
+	$pn_id      = wp_insert_post(
+		array(
+			'post_type'    => 'page',
+			'post_status'  => 'draft',
+			'post_name'    => $pn_slug,
+			'post_title'   => $pn_draft_pages[ $pn_slug ],
+			'post_excerpt' => $pn_descriptions[ $pn_slug ] ?? '',
+			'post_content' => wp_slash( $pn_content ),
+		),
+		true
+	);
+	if ( is_wp_error( $pn_id ) ) {
+		WP_CLI::error( "Could not create '$pn_slug': " . $pn_id->get_error_message() );
+	}
+	WP_CLI::log( "Created '$pn_slug' as a draft (page $pn_id). Preview it from Pages in the admin; it is not public." );
 }
 
 // Make Home the front page, unless staff have already chosen one.

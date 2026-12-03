@@ -11,6 +11,7 @@ wp-content/
   plugins/pn-sermons/        Sermons, series, speakers, scripture; YouTube import and backfill, and the weekly blog draft from each sermon (`docs/sermons.md`)
   mu-plugins/pn-site.php     Site-wide behavior: admin cleanup, roles, hardening
   mu-plugins/pn-security.php Two-factor enforcement and username-leak protection
+  mu-plugins/pn-placeholders.php  Nothing with a "REPLACE-WITH-" placeholder can be published (docs/running.md)
   themes/pella-nazarene/     Child theme of Twenty Twenty-Five: theme.json, patterns, templates
 plugins.txt                  Third-party plugins and pinned versions (installed by WP-CLI)
 scripts/
