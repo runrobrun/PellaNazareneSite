@@ -208,6 +208,7 @@ echo "== 9. Emergency off-switch and fail-open"
 expect_eq "needs setup normally (pastor)" "$(wp eval "echo pn_user_needs_two_factor_setup(get_user_by('login','pastor')) ? 'yes' : 'no';")" "yes"
 expect_eq "PN_REQUIRE_2FA=false turns enforcement off" "$(wp --exec='define("PN_REQUIRE_2FA", false);' eval "echo pn_user_needs_two_factor_setup(get_user_by('login','pastor')) ? 'yes' : 'no';")" "no"
 wp plugin deactivate two-factor --quiet
+expect_eq "WP-CLI really deactivates it (WP-CLI 3 runs plugin commands as an admin without two-factor)" "$(wp option get active_plugins --format=json)" "[]"
 rm -f /tmp/j_pa; login pastor 'Pastor-pass-1!' /tmp/j_pa >/dev/null
 expect_eq "Two Factor plugin inactive: nobody is locked out" "$(get_code "$BASE/wp-admin/edit.php" /tmp/j_pa)" "200"
 expect_contains "...and admins are warned" "$(curl -s -c /tmp/j_boss -b /tmp/j_boss -b 'wordpress_test_cookie=WP%20Cookie%20check' --data-urlencode 'log=boss' --data-urlencode 'pwd=Admin-pass-1!' -d "wp-submit=Log+In&redirect_to=$BASE/wp-admin/" -L "$BASE/wp-login.php")" "NOT being enforced"
