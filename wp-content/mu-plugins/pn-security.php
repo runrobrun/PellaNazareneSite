@@ -168,6 +168,12 @@ add_action(
 	'admin_init',
 	function () {
 		global $pagenow;
+		// WP-CLI 3 runs plugin and theme commands as a faked admin page view by user 1. Redirecting there ends the
+		// command silently (it still reports success). WP-CLI needs a shell on the server, so two-factor, which
+		// guards web sign-ins, has nothing to add.
+		if ( defined( 'WP_CLI' ) && WP_CLI ) {
+			return;
+		}
 		$user = wp_get_current_user();
 		if ( pn_user_needs_two_factor_setup( $user ) ) {
 			// admin-ajax.php is not used by the setup flow; refusing it stops a password-only session

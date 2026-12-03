@@ -24,6 +24,13 @@ wp rewrite structure '/%postname%/' --hard --quiet
 # The brand fixture page uses every brand element; it lives at /brand-check/. The real pages come from the theme's patterns.
 wp post create --post_type=page --post_title="Brand check" --post_name=brand-check --post_status=publish --post_content="$(cat /repo/deploy/tests/fixtures/brand-check-page.html)" --quiet
 bash /repo/scripts/create-pages.sh "$W" >/dev/null
+# FE-9: the Lamppost Running page, published here with a made-up sign-up link (it is a draft on the real sites until
+# launch), and a page holding both home banners, so axe and the editor check see them.
+bash /repo/scripts/create-pages.sh "$W" --draft running >/dev/null
+running_id="$(wp eval 'echo get_page_by_path( "running" )->ID;')"
+wp post update "$running_id" --post_status=publish --post_content="$(wp post get "$running_id" --field=post_content | sed 's#forms.gle/REPLACE-WITH-SIGNUP-FORM#forms.gle/pn-test-signup#g')" --quiet
+# shellcheck disable=SC2016  # the PHP for `wp eval` is deliberately single-quoted
+wp post create --post_type=page --post_title="Lamppost banners" --post_name=running-banners --post_status=publish --post_content="$(wp eval 'foreach ( array( "strip", "feature" ) as $s ) { echo WP_Block_Patterns_Registry::get_instance()->get_registered( "pella-nazarene/running-banner-$s" )["content"]; }')" --quiet
 # BREAK_BLOCK=1 (a test of the test) puts markup the editor rejects on the Kids page.
 [[ -z "${BREAK_BLOCK:-}" ]] || wp post update "$(wp post list --post_type=page --name=kids --field=ID)" --post_content='<!-- wp:separator --><div class="wp-block-separator">not a separator</div><!-- /wp:separator -->' --quiet
 wp post create --post_type=post --post_status=publish --post_title='Welcome to our new website' --post_content='<!-- wp:paragraph --><p>We are glad you are here. Come and see what is happening at Pella Nazarene.</p><!-- /wp:paragraph -->' --post_author=1 --quiet

@@ -1,0 +1,98 @@
+# Lamppost Running page and home banners (FE-9)
+
+The sign-up page for **Lamppost Running** at **pellanazarene.org/running**, and two home page banners that point to it. Pella Nazarene hosts the program, which comes from Lamppost Ministries, a national ministry. It's a 12-week group for running or walking, Bible study, and friendship: Saturdays 8:00 to 9:45 AM, Feb 13 to May 1, 2027, at the church. The group finishes together at the Klompen Classic 5K.
+
+**Status:** built and on staging as a **draft**. **Not before Sun, Dec 20, 2026:** the church board sees the plan on Dec 13, and the public launch is Dec 20. Nothing in this story publishes anything on its own.
+
+The wording, dates and design came from Rob's handoff package (brief, block markup and mockups, Dec 3, 2026), drafted in a separate planning project. The brief's fact table is the source of truth. Don't invent values for the open items below.
+
+## What's in the code
+
+| File | What it does |
+|---|---|
+| `wp-content/themes/pella-nazarene/patterns/page-running.php` | The page's text and layout. It isn't insertable; `create-pages.sh --draft running` uses it to make the page |
+| `.../patterns/running-banner-strip.php` | **Banner A**: a thin rust strip with a link. Goes at the very top of Home, before the hero |
+| `.../patterns/running-banner-feature.php` | **Banner B**: a stone section with a button and a key-dates card. Goes right after the navy "Sundays" bar |
+| `wp-content/mu-plugins/pn-placeholders.php` | Refuses to publish or schedule any post or page that still contains `REPLACE-WITH-` (the sign-up link placeholder) |
+| `scripts/create-pages.sh --draft running` | Makes the page as a **draft** if it doesn't exist. It never publishes it and never overwrites it. A normal run of the script doesn't touch it |
+| `deploy/tests/pages-check.sh` | Tests all of the above: sections 2b, 2c and 4d, plus the normal page checks on the published page |
+
+The banners are **theme patterns**, so staging them changes nothing on Home. On launch day someone inserts one or both into the Home page in the editor. The page and banners reuse existing theme styles (`pn-page-header`, `pn-infobar`, `pn-tiles`, `pn-week`, `pn-faq`, `pn-band-navy`), so there's no new CSS. `pn-announce` (on the strip) and `pn-facts` (on banner B's table) are spare hooks with no styles yet.
+
+## On staging (after this merges and deploys)
+
+Run on the server as `deploy`:
+
+```bash
+cd /var/www/staging/repo
+PN_WP_USER=pn-staging-php PN_NGINX_CACHE_DIR=/var/cache/nginx/pellanazarene-staging scripts/create-pages.sh /var/www/staging/public --draft running
+```
+
+It prints `Created 'running' as a draft (page N)`. Running it again prints `Kept 'running'`. To look at it, sign in to staging and open **Pages → Lamppost Running → Preview**. The address `/running/` answers 404 to visitors until the page is published. That's intended.
+
+To preview a banner without changing Home, start a new draft page, insert **Patterns → Pella Nazarene → "Lamppost Running banner A"** (or B), preview it, and then delete the draft.
+
+## Launch day: Sun, Dec 20
+
+On the **live site**, after the production deploy of this change has been approved:
+
+1. **Make the draft page.** Run as `deploy`, from the staging checkout:
+   ```bash
+   cd /var/www/staging/repo
+   PN_WP_USER=pn-production-php PN_NGINX_CACHE_DIR=/var/cache/nginx/pellanazarene scripts/create-pages.sh /var/www/pellanazarene/public --draft running
+   ```
+2. **Put in the sign-up link.** Open **Pages → Lamppost Running**. Replace `https://forms.gle/REPLACE-WITH-SIGNUP-FORM` on **both** buttons ("Sign up by Jan 24" at the top, "Sign up now" at the bottom) with the Google Form link. Until you do, **Publish** fails with "This still has a placeholder…". That's the guard doing its job.
+3. **Check the open items below**, and update any that have been settled.
+4. **Publish** the page.
+5. **Add the banner(s)** to Home. Open **Pages → Home** and use the block inserter's **Patterns → Pella Nazarene**:
+   - **A (strip):** select the hero (the first block) and choose **Add before**, then insert **"Lamppost Running banner A"**.
+   - **B (feature):** select the navy "Sundays · … · Get directions" bar and choose **Add after**, then insert **"Lamppost Running banner B"**.
+   - Both at once is fine during the sign-up push (Dec 20 to Jan 24). After that, keep only A.
+   - Don't use `create-pages.sh --replace home` for this. It would wipe staff edits to Home.
+6. **Update** Home, then **clear the page cache**. Saving doesn't clear it: visitors keep seeing the old Home for up to an hour, and anyone who tried `/running/` in the last minute keeps getting the 404. On the server as `deploy`: `sudo /usr/local/sbin/pn-clear-cache production`. Then open Home and `pellanazarene.org/running` signed out (a private window) and on a phone.
+
+The page is reached from the banners, flyers, the QR code and the pulpit. **It isn't in the menu or the footer** (per the brief). Adding it there is a separate request.
+
+## Open items: don't publish a guess
+
+| Item | Where it shows | Owner | Status on Dec 3 |
+|---|---|---|---|
+| Sign-up link (Google Form) | Both sign-up buttons on the page | Rob | Placeholder; publishing is blocked until it's replaced |
+| Info night times | Key dates (Jan 14, 6:30 PM; Jan 17, 2:00 PM); banner B "Info nights" | Rob / church office | Proposed, not confirmed |
+| Race date (Wed, May 5) | Lead text, Key dates, FAQ, banner B "Finish line" | Rob | Estimated until Crossroads of Pella confirms |
+| Kit price $53.10 | "One kit, $53.10" section | Rob | Depends on the group code covering the walking bundle; asking Lamppost Dec 9 |
+| Lamppost name and logo | Name used **as text only**; no logo or photos | Rob | Asking permission Dec 9 |
+| Age policy | Nothing on the page (no FAQ item) | Rob / church | Decision due Jan 8; add an FAQ item then |
+| Celebration Sunday | "A Sunday in May (date to be announced)" | Rob / board | May 2 or May 9 |
+| Photo | None. The page header is plain navy | Rob | Add one only with Rob's OK (an existing church photo) |
+
+## Planned changes after launch
+
+Edit these in the page editor. They're content changes, not code changes. The pattern in the theme is only the starting text and is never pushed over the live page.
+
+| When | Change |
+|---|---|
+| Sun, Dec 20 | Publish the page and the chosen banner(s) (above) |
+| After Jan 17 | Remove the "Come to an info night" button and the two info night rows in Key dates |
+| Mon, Jan 25 | Banner A: change "Sign up by Jan 24 →" to "Late sign-ups open through Feb 5." Page: update the deadline line in the navy bar, the top button, and "Ready to run with us?" |
+| Sat, Feb 6 | Take the banner(s) off Home. Page: "Now running: Saturdays at 8:00 AM", with cheering info for May 5 |
+| After Celebration Sunday | Add photos and a short recap, and keep the page for next season |
+
+## What changed from the handoff markup, and why
+
+The wording is unchanged. These are the only differences:
+
+- **"Come to an info night" button** now jumps to the **Key dates** heading (`#key-dates`). The handoff used an empty `<a id="info-nights">` inside a table cell. Empty anchors are fragile in the editor, and the heading is where the info nights are listed.
+- **FAQ** is wrapped in the site's `pn-faq` group, so it matches the New Here page's questions (rust +/–, divider lines). The mockup showed the browser's default triangles.
+- **"Ready to run with us?"** uses the site's navy band (`pn-band-navy`, like the Kids page ending) instead of a second `pn-page-header`. It's still white on navy, but the page header styles stay reserved for the one h1 header.
+- Layout `"flow"` became `"default"` and blank lines between blocks were dropped, to match the other patterns. Neither changes the output.
+
+## Tests
+
+`deploy/tests/pages-check.sh` (Docker) covers this story:
+
+- A normal run doesn't make `/running/`. `--draft running` makes it as a draft, keeps staff edits on a re-run, and refuses unknown names and `--replace running`.
+- Both banner patterns are registered, insertable, made of valid blocks, link to `/running/`, and aren't on Home.
+- The draft answers 404 to visitors. Publishing or scheduling it with the placeholder is refused (editor and WP-CLI). With a real link it publishes. A live page is never taken down by the guard.
+- The published page goes through the same checks as every other page: one h1, headings in order, only brand colors, every link and anchor resolves, no filler words, title and search description.
+- Deliberate breaks (`BREAK=running-live`, `running-always`, `placeholder-live`, `running-anchor`, `banner-link`) each make the suite fail.

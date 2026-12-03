@@ -56,6 +56,8 @@ $pages = array(
 	'/blog/'      => array( 'Blog', 'Blog', array( 'News and encouragement', 'Welcome to our new website' ) ),
 	'/privacy/'   => array( 'Privacy', 'Your privacy', array( 'Google Analytics', 'Global Privacy Control', 'not</strong> kept', 'Prayer requests', '12 months', 'opt out' ) ),
 	'/prayer/'    => array( 'Prayer Request', 'We would be honored to pray with you', array( 'honored to pray', 'not kept on this website', 'call 911', '628-1818' ) ),
+	// Published by the test itself (pages-check-inner.sh, 4d) with a made-up sign-up link; a draft on the real sites until it launches.
+	'/running/'   => array( 'Lamppost Running', 'Run your first 5K.Grow in faith.Do it with neighbors.', array( 'Saturdays', 'Feb 13 to May 1', '303 University Street', 'Sign up by Jan 24', 'Klompen Classic 5K', 'Celebration Sunday (date to be announced)', '$53.10', 'Pastor Rob Hammann', 'Is there childcare?' ) ),
 );
 $bad_words = array( 'lorem ipsum', 'omega church', 'brunson', 'will & gloria', 'gloria jackson', 'eastern', '8:30', '8:00 -', 'onine', 'activites', 'link to be added', 'wedensday', 'text-to-give', 'text to give' );
 

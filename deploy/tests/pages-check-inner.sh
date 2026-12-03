@@ -26,7 +26,7 @@ wp theme install twentytwentyfive --quiet || setup_fail "installing Twenty Twent
 cp -R /repo/wp-content/themes/pella-nazarene wp-content/themes/
 mkdir -p wp-content/plugins; cp -R /repo/wp-content/plugins/pn-sermons wp-content/plugins/
 wp theme activate pella-nazarene --quiet || setup_fail "activating our theme"
-mkdir -p wp-content/mu-plugins && cp /repo/wp-content/mu-plugins/pn-forms.php /repo/wp-content/mu-plugins/pn-analytics.php /repo/wp-content/mu-plugins/pn-seo.php wp-content/mu-plugins/   # Fluent Forms is not installed in this test: [pn_form] must quietly show nothing
+mkdir -p wp-content/mu-plugins && cp /repo/wp-content/mu-plugins/pn-forms.php /repo/wp-content/mu-plugins/pn-analytics.php /repo/wp-content/mu-plugins/pn-seo.php /repo/wp-content/mu-plugins/pn-placeholders.php wp-content/mu-plugins/   # Fluent Forms is not installed in this test: [pn_form] must quietly show nothing
 wp plugin activate pn-sermons --quiet || setup_fail "activating the sermon plugin"
 wp rewrite structure '/%postname%/' --hard --quiet
 wp post delete 1 2 3 --force --quiet >/dev/null 2>&1   # WordPress's sample post, sample page, and privacy-policy draft
@@ -92,6 +92,12 @@ case "${BREAK:-}" in
 	blog-lead)   break_it $T/inc/photos.php "add_action( 'template_redirect', 'pn_blog_lead_image_id' );" "" ;;
 	blog-grid-sizes) break_it $T/inc/sections.php "'pn-blog-grid__image'    => 'grid'" "'pn-blog-grid__image'    => 'card'" ;;
 	blog-lazy)   break_it $T/inc/photos.php '|| pn_blog_lead_image_id() ||' '||' ;;
+	running-live) break_it $S/create-pages.php "'post_status'  => 'draft'," "'post_status'  => 'publish'," ;;
+	running-always) break_it $S/create-pages.php "	'small-groups' => 'Small Groups'," "	'small-groups' => 'Small Groups',
+	'running'   => 'Lamppost Running'," ;;
+	placeholder-live) break_it wp-content/mu-plugins/pn-placeholders.php "array( 'publish', 'future' )" "array()" ;;
+	running-anchor) break_it $T/patterns/page-running.php 'href="#key-dates"' 'href="#info-nights"' ;;
+	banner-link) break_it $T/patterns/running-banner-strip.php 'href="/running/"' 'href="/runing/"' ;;
 	*) setup_fail "unknown BREAK" ;;
 esac
 
@@ -137,6 +143,7 @@ expect_eq "twelve pages exist" "$(pages)" "12"
 expect_eq "the Blog page is the posts page" "$(wp post get "$(wp option get page_for_posts)" --field=post_name)" "blog"
 expect_eq "Home is the front page" "$(wp option get show_on_front) $(wp post get "$(wp option get page_on_front)" --field=post_name)" "page home"
 expect_eq "all are published" "$(wp post list --post_type=page --post_status=publish --format=count)" "12"
+expect_eq "a normal run does not make the not-yet-live Lamppost Running page" "$(wp post list --post_type=page --name=running --post_status=any --format=count)" "0"
 
 expect_eq "all 13 photos are in the media library" "$(wp post list --post_type=attachment --format=count)" "13"
 expect_eq "each photo has its alt text from the manifest" "$(wp post meta get "$(wp post list --post_type=attachment --meta_key=_pn_photo --meta_value=staff-floyd-ware --field=ID)" _wp_attachment_image_alt)" "Floyd Ware, associate pastor"
@@ -193,10 +200,62 @@ wp post delete "$media_id" --force --quiet
 out="$(create)"
 expect_contains "Kids is created after the attachment is removed" "$out" "Created 'kids'"
 
+echo "== 2b. Lamppost Running (FE-9): made only when asked, and only as a draft"
+mv wp-content/mu-plugins/pn-placeholders.php /tmp/   # the script on its own: the publish guard (4d) must not be what keeps it a draft
+out="$(create --draft running)"
+mv /tmp/pn-placeholders.php wp-content/mu-plugins/
+expect_contains "--draft running makes it" "$out" "Created 'running' as a draft"
+running_id="$(sed -n "s/.*Created 'running' as a draft (page \([0-9]*\)).*/\1/p" <<<"$out")"
+expect_eq "...as a draft" "$(wp post get "$running_id" --field=post_status)" "draft"
+expect_eq "...titled Lamppost Running" "$(wp post get "$running_id" --field=post_title)" "Lamppost Running"
+expect_contains "...with its search description" "$(wp post get "$running_id" --field=post_excerpt)" "Klompen Classic 5K"
+expect_contains "...and the page text, sign-up placeholder included" "$(wp post get "$running_id" --field=post_content)" "forms.gle/REPLACE-WITH-SIGNUP-FORM"
+expect_eq "...and the other pages are still the twelve published ones" "$(wp post list --post_type=page --post_status=publish --format=count)" "12"
+wp post update "$running_id" --post_content="<!-- wp:paragraph --><p>Staff draft</p><!-- /wp:paragraph -->" --quiet
+out="$(create --draft running)"
+expect_contains "running it again keeps the draft" "$out" "Kept 'running'"
+expect_eq "...without a second copy" "$(wp post list --post_type=page --name=running --post_status=any --format=count)" "1"
+expect_contains "...or replacing staff edits" "$(wp post get "$running_id" --field=post_content)" "Staff draft"
+wp post delete "$running_id" --force --quiet
+out="$(create --draft running)"
+running_id="$(sed -n "s/.*Created 'running' as a draft (page \([0-9]*\)).*/\1/p" <<<"$out")"
+expect_contains "(made again from the pattern for the next checks)" "$(wp post get "$running_id" --field=post_content)" "Ready to run with us?"
+expect_contains "an unknown draft page is refused" "$(create --draft nonsense)" "Unknown draft page 'nonsense'"
+expect_contains "--draft with no name is refused" "$(create --draft)" "--draft needs at least one page name"
+kids_id="$(wp post list --post_type=page --name=kids --field=ID)"
+wp post update "$kids_id" --post_content="<!-- wp:paragraph --><p>Kids staff edit</p><!-- /wp:paragraph -->" --quiet
+expect_contains "--replace kids --draft (no draft name) is refused" "$(create --replace kids --draft)" "--draft needs at least one page name"
+expect_contains "--replace --draft running (no page to replace) is refused" "$(create --replace --draft running)" "--replace needs at least one page name"
+expect_contains "...and neither one changed anything" "$(wp post get "$kids_id" --field=post_content)" "Kids staff edit"
+create --replace kids >/dev/null
+expect_contains "it cannot be --replace'd into a published page" "$(create --replace running)" "Unknown page 'running'"
+
+echo "== 2c. The two Lamppost Running home banners are ready to insert, and not on Home yet"
+banners="$(wp eval '
+$out = array();
+foreach (array("running-banner-strip", "running-banner-feature") as $slug) {
+	$p = WP_Block_Patterns_Registry::get_instance()->get_registered("pella-nazarene/$slug");
+	if (!$p) { $out[] = "$slug: not registered"; continue; }
+	if (isset($p["inserter"]) && false === $p["inserter"]) { $out[] = "$slug: hidden from the inserter"; }
+	if (!in_array("pella-nazarene", (array) ($p["categories"] ?? array()), true)) { $out[] = "$slug: not in the Pella Nazarene category"; }
+	if (false === strpos($p["content"], "href=\"/running/\"")) { $out[] = "$slug: no link to /running/"; }
+	$walk = function ($blocks) use (&$walk, &$out, $slug) {
+		foreach ($blocks as $b) {
+			if (null === $b["blockName"]) { if (trim($b["innerHTML"]) !== "") { $out[] = "$slug: loose HTML"; } continue; }
+			if (!WP_Block_Type_Registry::get_instance()->is_registered($b["blockName"])) { $out[] = "$slug: unknown block " . $b["blockName"]; }
+			$walk($b["innerBlocks"]);
+		}
+	};
+	$walk(parse_blocks($p["content"]));
+}
+echo implode("; ", $out);')"
+expect_eq "both banners are registered, insertable, clean blocks, and link to /running/" "$banners" ""
+expect_lacks "Home does not carry a banner before launch" "$(wp post list --post_type=page --name=home --field=post_content)" "Lamppost"
+
 echo "== 3. Block markup is clean"
 bad_blocks="$(wp eval '
 $bad = array();
-foreach (get_pages(array("post_status" => "publish")) as $p) {
+foreach (get_pages(array("post_status" => "publish,draft")) as $p) {
 	$walk = function ($blocks) use (&$walk, &$bad, $p) {
 		foreach ($blocks as $b) {
 			if (null === $b["blockName"]) { if (trim($b["innerHTML"]) !== "") { $bad[] = $p->post_name . ": loose HTML outside blocks"; } continue; }
@@ -320,6 +379,43 @@ expect_eq "signed in as staff, the site has no tag" "$(tag_count "$(curl -s -b /
 expect_eq "...nor on a post page" "$(tag_count "$(curl -s -b /tmp/jar "$BASE/blog/")")" "0"
 expect_eq "...nor in the admin" "$(tag_count "$(curl -s -b /tmp/jar "$BASE/wp-admin/")")" "0"
 expect_eq "the signed-in visit really was signed in" "$(grep -c 'wp-admin-bar\|wpadminbar' <<<"$(curl -s -b /tmp/jar "$BASE/")" | tr -d ' ' | awk '{print ($1 > 0) ? "yes" : "no"}')" "yes"
+
+echo "== 4d. Lamppost Running: hidden until published, and never published with a placeholder"
+expect_eq "the draft is not public" "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/running/")" "404"
+wp post update "$running_id" --post_status=publish --quiet 2>/dev/null
+expect_eq "publishing from WP-CLI with the placeholder leaves it a draft" "$(wp post get "$running_id" --field=post_status)" "draft"
+rest_save() {  # page ID, status, optional "fix" to swap the placeholder for a real link first; prints the error code or "ok"
+	PN_ID="$1" PN_STATUS="$2" PN_FIX="${3:-}" wp eval '
+wp_set_current_user(1);
+$req = new WP_REST_Request("POST", "/wp/v2/pages/" . getenv("PN_ID"));
+$req->set_param("status", getenv("PN_STATUS"));
+if (getenv("PN_FIX")) { $req->set_param("content", str_replace("https://forms.gle/REPLACE-WITH-SIGNUP-FORM", "https://forms.gle/pn-test-signup", get_post((int) getenv("PN_ID"))->post_content)); }
+$res = rest_do_request($req);
+echo $res->is_error() ? $res->as_error()->get_error_code() : "ok";'
+}
+expect_eq "the editor refuses to publish it with the placeholder" "$(rest_save "$running_id" publish)" "pn_placeholder"
+expect_eq "...or to schedule it" "$(PN_ID="$running_id" wp eval 'wp_set_current_user(1); $r = new WP_REST_Request("POST", "/wp/v2/pages/" . getenv("PN_ID")); $r->set_param("status", "future"); $r->set_param("date", gmdate("Y-m-d\\TH:i:s", time() + 86400)); $x = rest_do_request($r); echo $x->is_error() ? $x->as_error()->get_error_code() : "ok";')" "pn_placeholder"
+expect_eq "...and it is still a draft" "$(wp post get "$running_id" --field=post_status)" "draft"
+expect_eq "the editor can still save the draft" "$(rest_save "$running_id" draft)" "ok"
+expect_eq "with the real sign-up link, it publishes" "$(rest_save "$running_id" publish fix)" "ok"
+expect_eq "...and is live" "$(wp post get "$running_id" --field=post_status) $(curl -s -o /dev/null -w '%{http_code}' "$BASE/running/")" "publish 200"
+expect_lacks "...with no placeholder left" "$(curl -s "$BASE/running/")" "REPLACE-WITH-"
+live_running="$(wp post get "$running_id" --field=post_content)"
+wp post update "$running_id" --post_content="$live_running <!-- wp:paragraph --><p>https://forms.gle/REPLACE-WITH-X</p><!-- /wp:paragraph -->" --quiet
+expect_eq "a live page is never taken down by the check" "$(wp post get "$running_id" --field=post_status)" "publish"
+expect_eq "...but the editor will not save a placeholder onto it" "$(PN_ID="$running_id" wp eval 'wp_set_current_user(1); $r = new WP_REST_Request("POST", "/wp/v2/pages/" . getenv("PN_ID")); $r->set_param("content", get_post((int) getenv("PN_ID"))->post_content); $x = rest_do_request($r); echo $x->is_error() ? $x->as_error()->get_error_code() : "ok";')" "pn_placeholder"
+wp post update "$running_id" --post_content="$live_running" --quiet
+for field in title excerpt; do
+	other=$([[ $field == title ]] && echo excerpt || echo title)
+	held="$(wp post create --post_type=post --post_status=draft "--post_$other=Fine" "--post_$field=Sign up: REPLACE-WITH-LINK" --post_content="Clean text." --porcelain)"
+	expect_eq "a placeholder in the $field alone also stops publishing in the editor" "$(PN_ID="$held" wp eval 'wp_set_current_user(1); $r = new WP_REST_Request("POST", "/wp/v2/posts/" . getenv("PN_ID")); $r->set_param("status", "publish"); $x = rest_do_request($r); echo $x->is_error() ? $x->as_error()->get_error_code() : "ok";')" "pn_placeholder"
+	wp post update "$held" --post_status=publish --quiet
+	expect_eq "...and from WP-CLI ($field)" "$(wp post get "$held" --field=post_status)" "draft"
+	wp post delete "$held" --force --quiet
+done
+held="$(wp post create --post_type=post --post_status=publish --post_title="Placeholder post" --post_content="See https://forms.gle/REPLACE-WITH-FORM" --porcelain)"
+expect_eq "a post with a placeholder is held back too" "$(wp post get "$held" --field=post_status)" "draft"
+wp post delete "$held" --force --quiet
 
 echo "== 5. The pages as visitors see them"
 wp option update page_on_front "$(wp post list --post_type=page --name=about-us --field=ID)" --quiet
