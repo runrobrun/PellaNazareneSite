@@ -30,7 +30,7 @@ PN_WP_USER=pn-staging-php PN_NGINX_CACHE_DIR=/var/cache/nginx/pellanazarene-stag
 
 It prints `Created 'running' as a draft (page N)`. Running it again prints `Kept 'running'`. To look at it, sign in to staging and open **Pages → Lamppost Running → Preview**. The address `/running/` answers 404 to visitors until the page is published. That's intended.
 
-To preview a banner without changing Home, start a new draft page, insert **Patterns → Pella Nazarene → "Lamppost Running banner A"** (or B), preview it, and then delete the draft. To try the placement on staging's Home, follow launch-day step 5 below, then remove the banner(s) and update Home again.
+To preview a banner without changing Home, start a new draft page, insert **Patterns → Pella Nazarene → "Lamppost Running banner A"** (or B), preview it, and then delete the draft. To try the placement on staging's Home, follow launch-day step 5 below, but stop before step 6: use the editor's **Preview in new tab** to check the position and spacing, then leave the editor **without updating Home**. Saved banners would link visitors to `/running/`, which is a 404 until the page is published, and the page cache can keep showing them for up to an hour after you remove them.
 
 ### If a draft from before Dec 14 is already there
 
