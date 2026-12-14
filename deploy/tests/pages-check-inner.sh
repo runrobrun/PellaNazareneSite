@@ -337,7 +337,7 @@ expect_lacks "...and nothing is preloaded" "$(curl -s "$BASE/blog/")" 'rel="prel
 wp post delete "$bare" --force --quiet
 blog_page="$(wp option get page_for_posts)"
 wp post update "$blog_page" --post_title="Faith & Friends" --quiet
-expect_contains "the heading is the Blog page's own title" "$(blog_main /blog/)" 'pn-page-header__title">Faith &#038; Friends'
+expect_contains "the heading is the Blog page's own title" "$(blog_main /blog/ | sed 's/&#0*38;/\&amp;/g')" 'pn-page-header__title">Faith &amp; Friends'   # WordPress 7.2 writes & as &#38;, earlier versions as &#038;
 wp post update "$blog_page" --post_title="Blog" --quiet
 wp option update posts_per_page 2 --quiet
 expect_eq "page 1 of two-a-page: one large, one card" "$(card_titles 2 <<<"$(blog_main /blog/)")|$(card_titles 3 <<<"$(blog_main /blog/)")" "Welcome to our new website|Old post 03"
