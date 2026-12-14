@@ -209,7 +209,8 @@ running_id="$(sed -n "s/.*Created 'running' as a draft (page \([0-9]*\)).*/\1/p"
 expect_eq "...as a draft" "$(wp post get "$running_id" --field=post_status)" "draft"
 expect_eq "...titled Lamppost Running" "$(wp post get "$running_id" --field=post_title)" "Lamppost Running"
 expect_contains "...with its search description" "$(wp post get "$running_id" --field=post_excerpt)" "Klompen Classic 5K"
-expect_contains "...and the page text, sign-up placeholder included" "$(wp post get "$running_id" --field=post_content)" "forms.gle/REPLACE-WITH-SIGNUP-FORM"
+expect_contains "...and the page text, with Lamppost's sign-up link" "$(wp post get "$running_id" --field=post_content)" "https://lamppostministries.com/pages/ia-pella-pella-nazarene-church"
+expect_lacks "...and no placeholder" "$(wp post get "$running_id" --field=post_content)" "REPLACE-WITH-"
 expect_eq "...and the other pages are still the twelve published ones" "$(wp post list --post_type=page --post_status=publish --format=count)" "12"
 wp post update "$running_id" --post_content="<!-- wp:paragraph --><p>Staff draft</p><!-- /wp:paragraph -->" --quiet
 out="$(create --draft running)"
@@ -380,16 +381,20 @@ expect_eq "...nor on a post page" "$(tag_count "$(curl -s -b /tmp/jar "$BASE/blo
 expect_eq "...nor in the admin" "$(tag_count "$(curl -s -b /tmp/jar "$BASE/wp-admin/")")" "0"
 expect_eq "the signed-in visit really was signed in" "$(grep -c 'wp-admin-bar\|wpadminbar' <<<"$(curl -s -b /tmp/jar "$BASE/")" | tr -d ' ' | awk '{print ($1 > 0) ? "yes" : "no"}')" "yes"
 
+SIGNUP="https://lamppostministries.com/pages/ia-pella-pella-nazarene-church"
 echo "== 4d. Lamppost Running: hidden until published, and never published with a placeholder"
 expect_eq "the draft is not public" "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/running/")" "404"
+# The page has its real sign-up link, so put a placeholder in its place to test the guard; "fix" below puts the link back.
+wp post update "$running_id" --post_content="$(wp post get "$running_id" --field=post_content | sed 's#'"$SIGNUP"'#https://forms.gle/REPLACE-WITH-SIGNUP-FORM#g')" --quiet
+expect_contains "(the draft now has a placeholder)" "$(wp post get "$running_id" --field=post_content)" "REPLACE-WITH-SIGNUP-FORM"
 wp post update "$running_id" --post_status=publish --quiet 2>/dev/null
 expect_eq "publishing from WP-CLI with the placeholder leaves it a draft" "$(wp post get "$running_id" --field=post_status)" "draft"
 rest_save() {  # page ID, status, optional "fix" to swap the placeholder for a real link first; prints the error code or "ok"
-	PN_ID="$1" PN_STATUS="$2" PN_FIX="${3:-}" wp eval '
+	PN_ID="$1" PN_STATUS="$2" PN_FIX="${3:+$SIGNUP}" wp eval '
 wp_set_current_user(1);
 $req = new WP_REST_Request("POST", "/wp/v2/pages/" . getenv("PN_ID"));
 $req->set_param("status", getenv("PN_STATUS"));
-if (getenv("PN_FIX")) { $req->set_param("content", str_replace("https://forms.gle/REPLACE-WITH-SIGNUP-FORM", "https://forms.gle/pn-test-signup", get_post((int) getenv("PN_ID"))->post_content)); }
+if (getenv("PN_FIX")) { $req->set_param("content", str_replace("https://forms.gle/REPLACE-WITH-SIGNUP-FORM", getenv("PN_FIX"), get_post((int) getenv("PN_ID"))->post_content)); }
 $res = rest_do_request($req);
 echo $res->is_error() ? $res->as_error()->get_error_code() : "ok";'
 }

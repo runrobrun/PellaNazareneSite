@@ -24,6 +24,9 @@ defined( 'ABSPATH' ) || exit;
 <!-- wp:paragraph -->
 <p>Twelve weeks of running or walking, Bible study, and friendship, ending together at the Klompen Classic 5K. Every pace is welcome, and no experience is needed.</p>
 <!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p><strong>Every mile gives clean water:</strong> our church gives $1 for each one we walk or run.</p>
+<!-- /wp:paragraph -->
 <!-- wp:buttons -->
 <div class="wp-block-buttons">
 <!-- wp:button {"backgroundColor":"rust","textColor":"base"} -->

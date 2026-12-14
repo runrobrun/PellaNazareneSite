@@ -8,8 +8,8 @@
 defined( 'ABSPATH' ) || exit;
 
 /*
- * Pages drafted before every detail is known mark each gap with "REPLACE-WITH-", for example the Lamppost Running
- * sign-up link (FE-9, docs/running.md). This keeps such a page from going live with a dead link: the editor refuses to
+ * Pages drafted before every detail is known mark each gap with "REPLACE-WITH-", for example a sign-up link
+ * (first used for Lamppost Running: FE-9, docs/running.md). This keeps such a page from going live with a dead link: the editor refuses to
  * publish it and says why. It only ever stops something going live; it never changes or unpublishes content.
  */
 const PN_PLACEHOLDER_MARK = 'REPLACE-WITH-';

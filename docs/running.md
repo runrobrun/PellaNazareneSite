@@ -4,7 +4,7 @@ The sign-up page for **Lamppost Running** at **pellanazarene.org/running**, and 
 
 **Status:** built and on staging as a **draft**. **Not before Sun, Dec 20, 2026:** the church board sees the plan on Dec 13, and the public launch is Dec 20. Nothing in this story publishes anything on its own.
 
-The wording, dates and design came from Rob's handoff package (brief, block markup and mockups, Dec 3, 2026), drafted in a separate planning project. The brief's fact table is the source of truth. Don't invent values for the open items below.
+The wording, dates and design came from Rob's handoff package (brief, block markup and mockups, Dec 3, 2026, updated Dec 14), drafted in a separate planning project. The brief's fact table is the source of truth. Don't invent values for the open items below.
 
 ## What's in the code
 
@@ -13,7 +13,7 @@ The wording, dates and design came from Rob's handoff package (brief, block mark
 | `wp-content/themes/pella-nazarene/patterns/page-running.php` | The page's text and layout. It isn't insertable; `create-pages.sh --draft running` uses it to make the page |
 | `.../patterns/running-banner-strip.php` | **Banner A**: a thin rust strip with a link. Goes at the very top of Home, before the hero |
 | `.../patterns/running-banner-feature.php` | **Banner B**: a stone section with a button and a key-dates card. Goes right after the navy "Sundays" bar |
-| `wp-content/mu-plugins/pn-placeholders.php` | Refuses to publish or schedule any post or page that still contains `REPLACE-WITH-` (the sign-up link placeholder) |
+| `wp-content/mu-plugins/pn-placeholders.php` | Refuses to publish or schedule any post or page that still contains `REPLACE-WITH-`. The page had one for the sign-up link until Dec 14; it has none now |
 | `scripts/create-pages.sh --draft running` | Makes the page as a **draft** if it doesn't exist. It never publishes it and never overwrites it. A normal run of the script doesn't touch it |
 | `deploy/tests/pages-check.sh` | Tests all of the above: sections 2b, 2c and 4d, plus the normal page checks on the published page |
 
@@ -32,6 +32,10 @@ It prints `Created 'running' as a draft (page N)`. Running it again prints `Kept
 
 To preview a banner without changing Home, start a new draft page, insert **Patterns → Pella Nazarene → "Lamppost Running banner A"** (or B), preview it, and then delete the draft.
 
+### If a draft from before Dec 14 is already there
+
+The script never overwrites an existing draft, so a draft made before Dec 14 keeps the old $53.10 price, the Jan 27 order date and the placeholder link. If someone has edited the old draft, copy those edits first. Then, after this change is deployed, move the old draft to the **Trash**, open **Pages → Trash** and choose **Delete permanently** (it can't be undone), and run the command again. It makes a new draft with the current text. The Trash alone isn't enough: the script treats a page in the Trash as existing and prints `Kept 'running'`. Banners already inserted somewhere also keep their old text: remove them and insert the pattern again.
+
 ## Launch day: Sun, Dec 20
 
 On the **live site**, after the production deploy of this change has been approved:
@@ -41,7 +45,7 @@ On the **live site**, after the production deploy of this change has been approv
    cd /var/www/staging/repo
    PN_WP_USER=pn-production-php PN_NGINX_CACHE_DIR=/var/cache/nginx/pellanazarene scripts/create-pages.sh /var/www/pellanazarene/public --draft running
    ```
-2. **Put in the sign-up link.** Open **Pages → Lamppost Running**. Replace `https://forms.gle/REPLACE-WITH-SIGNUP-FORM` on **both** buttons ("Sign up by Jan 24" at the top, "Sign up now" at the bottom) with the Google Form link. Until you do, **Publish** fails with "This still has a placeholder…". That's the guard doing its job.
+2. **Check the page is the current one.** Open **Pages → Lamppost Running**. The price is **$49**, and both sign-up buttons ("Sign up by Jan 24" at the top, "Sign up now" at the bottom) go to `https://lamppostministries.com/pages/ia-pella-pella-nazarene-church`. If you see $53.10, it's an old draft: see "If a draft from before Dec 14 is already there" above.
 3. **Check the open items below**, and update any that have been settled.
 4. **Publish** the page.
 5. **Add the banner(s)** to Home. Open **Pages → Home** and use the block inserter's **Patterns → Pella Nazarene**:
@@ -55,12 +59,11 @@ The page is reached from the banners, flyers, the QR code and the pulpit. **It i
 
 ## Open items: don't publish a guess
 
-| Item | Where it shows | Owner | Status on Dec 3 |
+| Item | Where it shows | Owner | Status on Dec 14 |
 |---|---|---|---|
-| Sign-up link (Google Form) | Both sign-up buttons on the page | Rob | Placeholder; publishing is blocked until it's replaced |
 | Info night times | Key dates (Jan 14, 6:30 PM; Jan 17, 2:00 PM); banner B "Info nights" | Rob / church office | Proposed, not confirmed |
 | Race date (Wed, May 5) | Lead text, Key dates, FAQ, banner B "Finish line" | Rob | Estimated until Crossroads of Pella confirms |
-| Kit price $53.10 | "One kit, $53.10" section | Rob | Depends on the group code covering the walking bundle; asking Lamppost Dec 9 |
+| Clean water gift: maximum and mile goal | Neither is on the page or the banners | Rob | Not settled. Don't use the Prairie Fire Foundation's logo until Rob confirms |
 | Lamppost name and logo | Name used **as text only**; no logo or photos | Rob | Asking permission Dec 9 |
 | Age policy | Nothing on the page (no FAQ item) | Rob / church | Decision due Jan 8; add an FAQ item then |
 | Celebration Sunday | "A Sunday in May (date to be announced)" | Rob / board | May 2 or May 9 |
@@ -74,9 +77,16 @@ Edit these in the page editor. They're content changes, not code changes. The pa
 |---|---|
 | Sun, Dec 20 | Publish the page and the chosen banner(s) (above) |
 | After Jan 17 | Remove the "Come to an info night" button and the two info night rows in Key dates |
-| Mon, Jan 25 | Banner A: change "Sign up by Jan 24 →" to "Late sign-ups open through Feb 5." Page: update the deadline line in the navy bar, the top button, and "Ready to run with us?" |
+| Mon, Jan 25 | Banner A: change "Sign up by Jan 24 →" to "Late sign-ups open through Feb 5." Page: update the deadline line in the navy bar, the top button, "Ready to run with us?" and the $49 price (kits go to full price, $59, plus shipping), and point both sign-up buttons to Lamppost's store |
 | Sat, Feb 6 | Take the banner(s) off Home. Page: "Now running: Saturdays at 8:00 AM", with cheering info for May 5 |
 | After Celebration Sunday | Add photos and a short recap, and keep the page for next season |
+
+## What changed on Dec 14
+
+- **Sign-up link:** both buttons go to Lamppost's registration page for our group. People sign up by ordering their kit there, so there's no Google Form link on the page. A short form is emailed to them afterward.
+- **Price:** $49 with free shipping through Jan 24, then $59 plus shipping. The group code and the Jan 27 order date are gone.
+- **Clean water gift:** a new section, "Every mile gives clean water", before Key dates, and new wording in both banners. The church gives $1 to the Prairie Fire Foundation for every mile. "About $5 provides clean water for one person" is the foundation's estimate, so keep it worded that way.
+- **Questions:** two new ones (raising money, and what happens after signing up), and a new childcare answer.
 
 ## What changed from the handoff markup, and why
 
@@ -85,6 +95,7 @@ The wording is unchanged. These are the only differences:
 - **"Come to an info night" button** now jumps to the **Key dates** heading (`#key-dates`). The handoff used an empty `<a id="info-nights">` inside a table cell. Empty anchors are fragile in the editor, and the heading is where the info nights are listed.
 - **FAQ** is wrapped in the site's `pn-faq` group, so it matches the New Here page's questions (rust +/–, divider lines). The mockup showed the browser's default triangles.
 - **"Ready to run with us?"** uses the site's navy band (`pn-band-navy`, like the Kids page ending) instead of a second `pn-page-header`. It's still white on navy, but the page header styles stay reserved for the one h1 header.
+- **"Every mile gives clean water"** uses the same navy band, for the same reason. The handoff used the darker navy of the info bar.
 - Layout `"flow"` became `"default"` and blank lines between blocks were dropped, to match the other patterns. Neither changes the output.
 
 ## Tests
@@ -93,6 +104,6 @@ The wording is unchanged. These are the only differences:
 
 - A normal run doesn't make `/running/`. `--draft running` makes it as a draft, keeps staff edits on a re-run, and refuses unknown names and `--replace running`.
 - Both banner patterns are registered, insertable, made of valid blocks, link to `/running/`, and aren't on Home.
-- The draft answers 404 to visitors. Publishing or scheduling it with the placeholder is refused (editor and WP-CLI). With a real link it publishes. A live page is never taken down by the guard.
+- The draft answers 404 to visitors. The test then puts a placeholder in the draft: publishing or scheduling it is refused (editor and WP-CLI). With a real link it publishes. A live page is never taken down by the guard.
 - The published page goes through the same checks as every other page: one h1, headings in order, only brand colors, every link and anchor resolves, no filler words, title and search description.
 - Deliberate breaks (`BREAK=running-live`, `running-always`, `placeholder-live`, `running-anchor`, `banner-link`) each make the suite fail.
