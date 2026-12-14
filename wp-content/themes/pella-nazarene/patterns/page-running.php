@@ -240,6 +240,9 @@ defined( 'ABSPATH' ) || exit;
 <!-- wp:paragraph -->
 <p>You sign up by ordering your Participant Kit on Lamppost’s registration page for our group. It’s <strong>$49</strong> with free shipping when you sign up by <strong>Sunday, January 24</strong>. Choose running or walking and your tee size, and we’ll have your kit for you at the church.</p>
 <!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p><strong>Your Klompen Classic entry is on us.</strong> The church covers it for everyone in the group.</p>
+<!-- /wp:paragraph -->
 <!-- wp:paragraph {"fontSize":"small"} -->
 <p class="has-small-font-size">After January 24, kits are full price ($59) plus shipping.</p>
 <!-- /wp:paragraph -->
@@ -269,9 +272,6 @@ defined( 'ABSPATH' ) || exit;
 <!-- /wp:list-item -->
 </ul>
 <!-- /wp:list -->
-<!-- wp:paragraph {"fontSize":"small"} -->
-<p class="has-small-font-size">Klompen Classic race entry is separate. We’ll help everyone register by April 10.</p>
-<!-- /wp:paragraph -->
 </div>
 <!-- /wp:column -->
 </div>

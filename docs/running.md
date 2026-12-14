@@ -86,6 +86,7 @@ Edit these in the page editor. They're content changes, not code changes. The pa
 - **Sign-up link:** both buttons go to Lamppost's registration page for our group. People sign up by ordering their kit there, so there's no Google Form link on the page. A short form is emailed to them afterward.
 - **Price:** $49 with free shipping through Jan 24, then $59 plus shipping. The group code and the Jan 27 order date are gone.
 - **Clean water gift:** a new section, "Every mile gives clean water", before Key dates, and new wording in both banners. The church gives $1 to the Prairie Fire Foundation for every mile. "About $5 provides clean water for one person" is the foundation's estimate, so keep it worded that way.
+- **Race entry:** the church covers the Klompen Classic entry fee for everyone in the group. The page says so in "What it costs" and no longer says entry is separate. Don't state the fee or how people get registered until Rob confirms both.
 - **Questions:** two new ones (raising money, and what happens after signing up), and a new childcare answer.
 
 ## What changed from the handoff markup, and why
