@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
 <!-- wp:group {"align":"wide","layout":{"type":"flex","flexWrap":"wrap","justifyContent":"space-between"}} -->
 <div class="wp-block-group alignwide">
 <!-- wp:paragraph {"fontSize":"small"} -->
-<p class="has-small-font-size"><strong>New this spring: Lamppost Running.</strong> Run or walk, study the Bible, and train for the Klompen Classic together. Saturdays at 8:00&nbsp;AM from Feb 13.</p>
+<p class="has-small-font-size"><strong>New this spring: Lamppost Running.</strong> Run or walk, study the Bible, and give clean water with every mile. Saturdays at 8:00&nbsp;AM from Feb 13.</p>
 <!-- /wp:paragraph -->
 <!-- wp:paragraph {"fontSize":"small"} -->
 <p class="has-small-font-size"><a href="/running/"><strong>Sign up by Jan 24 →</strong></a></p>

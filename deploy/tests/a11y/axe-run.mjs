@@ -132,7 +132,7 @@ async function checkEditor(browser) {
   for (const title of wanted) {
     const hit = found.find(([t]) => t === title);
     if (!hit) { console.log(`   [editor] page '${title}' not found in the admin list`); problems++; continue; }
-    await page.goto(`${BASE}/wp-admin/post.php?post=${hit[1]}&action=edit`, { waitUntil: 'networkidle0' });
+    await page.goto(`${BASE}/wp-admin/post.php?post=${hit[1]}&action=edit`, { waitUntil: 'domcontentloaded' }); // the editor can keep a request open (WordPress 7.2), so wait for its blocks below, not for a quiet network
     try {
       await page.waitForFunction(() => window.wp && wp.data && wp.data.select('core/block-editor') && wp.data.select('core/block-editor').getBlocks().length > 0, { timeout: 30000 });
     } catch (e) { console.log(`   [editor] ${title}: the editor did not load any blocks`); problems++; continue; }

@@ -25,7 +25,7 @@ defined( 'ABSPATH' ) || exit;
 <!-- wp:buttons -->
 <div class="wp-block-buttons">
 <!-- wp:button {"backgroundColor":"rust","textColor":"base"} -->
-<div class="wp-block-button"><a class="wp-block-button__link has-base-color has-rust-background-color has-text-color has-background wp-element-button" href="https://forms.gle/REPLACE-WITH-SIGNUP-FORM">Sign up by Jan 24</a></div>
+<div class="wp-block-button"><a class="wp-block-button__link has-base-color has-rust-background-color has-text-color has-background wp-element-button" href="https://lamppostministries.com/pages/ia-pella-pella-nazarene-church">Sign up by Jan 24</a></div>
 <!-- /wp:button -->
 <!-- wp:button {"backgroundColor":"base","textColor":"accent-3"} -->
 <div class="wp-block-button"><a class="wp-block-button__link has-accent-3-color has-base-background-color has-text-color has-background wp-element-button" href="#key-dates">Come to an info night</a></div>
@@ -161,6 +161,50 @@ defined( 'ABSPATH' ) || exit;
 <!-- /wp:group -->
 </div>
 <!-- /wp:group -->
+<!-- wp:group {"align":"full","className":"pn-band-navy","backgroundColor":"accent-3","textColor":"base","style":{"spacing":{"padding":{"top":"var:preset|spacing|70","bottom":"var:preset|spacing|70"}}},"layout":{"type":"constrained"}} -->
+<div class="wp-block-group alignfull pn-band-navy has-base-color has-accent-3-background-color has-text-color has-background" style="padding-top:var(--wp--preset--spacing--70);padding-bottom:var(--wp--preset--spacing--70)">
+<!-- wp:columns {"verticalAlignment":"center","align":"wide"} -->
+<div class="wp-block-columns alignwide are-vertically-aligned-center">
+<!-- wp:column {"verticalAlignment":"center"} -->
+<div class="wp-block-column is-vertically-aligned-center">
+<!-- wp:paragraph {"className":"is-style-eyebrow","textColor":"rust-light"} -->
+<p class="is-style-eyebrow has-rust-light-color has-text-color">Miles for water</p>
+<!-- /wp:paragraph -->
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Every mile gives clean water</h2>
+<!-- /wp:heading -->
+<!-- wp:paragraph -->
+<p>For every mile our group walks or runs, Pella Nazarene will give <strong>$1</strong> to the <a href="https://prairiefire.foundation/">Prairie Fire Foundation</a>, an Iowa nonprofit that supports clean water projects in places like Tanzania and Honduras.</p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p>The foundation estimates that about $5 provides clean water for one person. That’s about five miles.</p>
+<!-- /wp:paragraph -->
+</div>
+<!-- /wp:column -->
+<!-- wp:column {"verticalAlignment":"center"} -->
+<div class="wp-block-column is-vertically-aligned-center">
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">How it works</h3>
+<!-- /wp:heading -->
+<!-- wp:list -->
+<ul class="wp-block-list">
+<!-- wp:list-item -->
+<li>Walk or run. Every mile counts the same, at any pace.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Count all your miles during the 12 weeks, with the group or on your own.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Tell us your total each week. The church makes the gift, so there’s nothing for you to raise or pay.</li>
+<!-- /wp:list-item -->
+</ul>
+<!-- /wp:list -->
+</div>
+<!-- /wp:column -->
+</div>
+<!-- /wp:columns -->
+</div>
+<!-- /wp:group -->
 <!-- wp:group {"align":"full","style":{"spacing":{"padding":{"top":"var:preset|spacing|70","bottom":"var:preset|spacing|70"}}},"layout":{"type":"constrained"}} -->
 <div class="wp-block-group alignfull" style="padding-top:var(--wp--preset--spacing--70);padding-bottom:var(--wp--preset--spacing--70)">
 <!-- wp:group {"align":"wide","layout":{"type":"default"}} -->
@@ -174,7 +218,7 @@ defined( 'ABSPATH' ) || exit;
 </div>
 <!-- /wp:group -->
 <!-- wp:table {"hasFixedLayout":false,"align":"wide","className":"pn-week"} -->
-<figure class="wp-block-table alignwide pn-week"><table><thead><tr><th>When</th><th>What</th><th>Where</th></tr></thead><tbody><tr><td>Thu, Jan 14 · 6:30&nbsp;PM</td><td>Info night</td><td>At the church</td></tr><tr><td>Sun, Jan 17 · 2:00&nbsp;PM</td><td>Info night</td><td>At the church</td></tr><tr><td>Sun, Jan 24</td><td><strong>Sign-up deadline</strong></td><td>Online</td></tr><tr><td>Wed, Jan 27</td><td>Order your Participant Kit</td><td>Online</td></tr><tr><td>Sat, Feb 13 · 8:00&nbsp;AM</td><td><strong>Kickoff</strong>, then every Saturday through May 1</td><td>At the church</td></tr><tr><td>Sat, Mar 27</td><td>Easter weekend: no meeting, do that week on your own</td><td>Wherever you are</td></tr><tr><td>Wed, Apr 21 · 7:00&nbsp;PM</td><td>Practice 5K</td><td>Around Pella</td></tr><tr><td>Wed, May 5 · 7:00&nbsp;PM</td><td><strong>Klompen Classic 5K</strong></td><td>Pella</td></tr><tr><td>A Sunday in May</td><td>Celebration Sunday (date to be announced)</td><td>At the church</td></tr></tbody></table></figure>
+<figure class="wp-block-table alignwide pn-week"><table><thead><tr><th>When</th><th>What</th><th>Where</th></tr></thead><tbody><tr><td>Thu, Jan 14 · 6:30&nbsp;PM</td><td>Info night</td><td>At the church</td></tr><tr><td>Sun, Jan 17 · 2:00&nbsp;PM</td><td>Info night</td><td>At the church</td></tr><tr><td>Sun, Jan 24</td><td><strong>Sign-up deadline</strong></td><td>Online</td></tr><tr><td>Sat, Feb 13 · 8:00&nbsp;AM</td><td><strong>Kickoff</strong>, then every Saturday through May 1</td><td>At the church</td></tr><tr><td>Sat, Mar 27</td><td>Easter weekend: no meeting, do that week on your own</td><td>Wherever you are</td></tr><tr><td>Wed, Apr 21 · 7:00&nbsp;PM</td><td>Practice 5K</td><td>Around Pella</td></tr><tr><td>Wed, May 5 · 7:00&nbsp;PM</td><td><strong>Klompen Classic 5K</strong></td><td>Pella</td></tr><tr><td>A Sunday in May</td><td>Celebration Sunday (date to be announced)</td><td>At the church</td></tr></tbody></table></figure>
 <!-- /wp:table -->
 <!-- wp:paragraph {"fontSize":"small"} -->
 <p class="has-small-font-size">Come to an info night to see what’s in the kit, meet the leaders, and ask anything. You can sign up on the spot.</p>
@@ -191,10 +235,13 @@ defined( 'ABSPATH' ) || exit;
 <p class="is-style-eyebrow">What it costs</p>
 <!-- /wp:paragraph -->
 <!-- wp:heading -->
-<h2 class="wp-block-heading">One kit, $53.10</h2>
+<h2 class="wp-block-heading">One kit, $49</h2>
 <!-- /wp:heading -->
 <!-- wp:paragraph -->
-<p>Each person orders their own Participant Kit from Lamppost Ministries. With our group code it’s <strong>$53.10</strong> (regularly $59). We’ll email you the code and link after you sign up. Please order by <strong>Wednesday, January 27</strong> so it arrives in time.</p>
+<p>You sign up by ordering your Participant Kit on Lamppost’s registration page for our group. It’s <strong>$49</strong> with free shipping when you sign up by <strong>Sunday, January 24</strong>. Choose running or walking and your tee size, and we’ll have your kit for you at the church.</p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph {"fontSize":"small"} -->
+<p class="has-small-font-size">After January 24, kits are full price ($59) plus shipping.</p>
 <!-- /wp:paragraph -->
 </div>
 <!-- /wp:column -->
@@ -206,7 +253,7 @@ defined( 'ABSPATH' ) || exit;
 <!-- wp:list -->
 <ul class="wp-block-list">
 <!-- wp:list-item -->
-<li>A performance running tee</li>
+<li>A Lamppost Community tee</li>
 <!-- /wp:list-item -->
 <!-- wp:list-item -->
 <li>The book <em>More Than Neighbors</em> in print, eBook, and audio</li>
@@ -256,6 +303,18 @@ defined( 'ABSPATH' ) || exit;
 </details>
 <!-- /wp:details -->
 <!-- wp:details -->
+<details class="wp-block-details"><summary>Do I have to raise money for clean water?</summary><!-- wp:paragraph -->
+<p>No. The church makes the gift. You just walk or run, and tell us your miles.</p>
+<!-- /wp:paragraph -->
+</details>
+<!-- /wp:details -->
+<!-- wp:details -->
+<details class="wp-block-details"><summary>What happens after I sign up?</summary><!-- wp:paragraph -->
+<p>We’ll email you a short form asking for an emergency contact, whether you need childcare, and a few other details. Everyone taking part fills one out, even if one person ordered the kits for your family.</p>
+<!-- /wp:paragraph -->
+</details>
+<!-- /wp:details -->
+<!-- wp:details -->
 <details class="wp-block-details"><summary>What if I miss a Saturday?</summary><!-- wp:paragraph -->
 <p>Life happens. Catch up on the week’s video and study on your own, and keep training on your plan.</p>
 <!-- /wp:paragraph -->
@@ -269,7 +328,7 @@ defined( 'ABSPATH' ) || exit;
 <!-- /wp:details -->
 <!-- wp:details -->
 <details class="wp-block-details"><summary>Is there childcare?</summary><!-- wp:paragraph -->
-<p>If you need childcare on Saturdays, say so on the sign-up form. We’ll let families know by January 25.</p>
+<p>If you need childcare on Saturdays, say so on the short form we email you after you sign up. We’ll let families know by January 25.</p>
 <!-- /wp:paragraph -->
 </details>
 <!-- /wp:details -->
@@ -298,7 +357,7 @@ defined( 'ABSPATH' ) || exit;
 <!-- wp:buttons -->
 <div class="wp-block-buttons">
 <!-- wp:button {"backgroundColor":"rust","textColor":"base"} -->
-<div class="wp-block-button"><a class="wp-block-button__link has-base-color has-rust-background-color has-text-color has-background wp-element-button" href="https://forms.gle/REPLACE-WITH-SIGNUP-FORM">Sign up now</a></div>
+<div class="wp-block-button"><a class="wp-block-button__link has-base-color has-rust-background-color has-text-color has-background wp-element-button" href="https://lamppostministries.com/pages/ia-pella-pella-nazarene-church">Sign up now</a></div>
 <!-- /wp:button -->
 <!-- wp:button {"backgroundColor":"base","textColor":"accent-3"} -->
 <div class="wp-block-button"><a class="wp-block-button__link has-accent-3-color has-base-background-color has-text-color has-background wp-element-button" href="/contact/">Contact us</a></div>
