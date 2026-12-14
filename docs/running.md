@@ -32,9 +32,9 @@ It prints `Created 'running' as a draft (page N)`. Running it again prints `Kept
 
 To preview a banner without changing Home, start a new draft page, insert **Patterns → Pella Nazarene → "Lamppost Running banner A"** (or B), preview it, and then delete the draft. To try the placement on staging's Home, follow launch-day step 5 below, but stop before step 6: use the editor's **Preview in new tab** to check the position and spacing, then leave the editor **without updating Home**. Saved banners would link visitors to `/running/`, which is a 404 until the page is published, and the page cache can keep showing them for up to an hour after you remove them.
 
-### If a draft from before Dec 14 is already there
+### If an older draft is already there
 
-The script never overwrites an existing draft, so a draft made before Dec 14 keeps the old $53.10 price, the Jan 27 order date and the placeholder link. If someone has edited the old draft, copy those edits first. Then, after this change is deployed, move the old draft to the **Trash**, open **Pages → Trash** and choose **Delete permanently** (it can't be undone), and run the command again. It makes a new draft with the current text. The Trash alone isn't enough: the script treats a page in the Trash as existing and prints `Kept 'running'`. Banners already inserted somewhere also keep their old text: remove them and insert the pattern again.
+The script never overwrites an existing draft, so a draft made before Dec 14 keeps the old $53.10 price, the Jan 27 order date and the placeholder link. One made on Dec 14 may lack the race entry line. If someone has edited the old draft, copy those edits first. Then, after this change is deployed, move the old draft to the **Trash**, open **Pages → Trash** and choose **Delete permanently** (it can't be undone), and run the command again. It makes a new draft with the current text. The Trash alone isn't enough: the script treats a page in the Trash as existing and prints `Kept 'running'`. Banners already inserted somewhere also keep their old text: remove them and insert the pattern again.
 
 ## Launch day: Sun, Dec 20
 
@@ -45,7 +45,7 @@ On the **live site**, after the production deploy of this change has been approv
    cd /var/www/staging/repo
    PN_WP_USER=pn-production-php PN_NGINX_CACHE_DIR=/var/cache/nginx/pellanazarene scripts/create-pages.sh /var/www/pellanazarene/public --draft running
    ```
-2. **Check the page is the current one.** Open **Pages → Lamppost Running**. The price is **$49**, and both sign-up buttons ("Sign up by Jan 24" at the top, "Sign up now" at the bottom) go to `https://lamppostministries.com/pages/ia-pella-pella-nazarene-church`. If you see $53.10, it's an old draft: see "If a draft from before Dec 14 is already there" above.
+2. **Check the page is the current one.** Open **Pages → Lamppost Running**. The price is **$49**, "What it costs" says **"Your Klompen Classic entry is on us"**, and both sign-up buttons ("Sign up by Jan 24" at the top, "Sign up now" at the bottom) go to `https://lamppostministries.com/pages/ia-pella-pella-nazarene-church`. If any of these is missing, it's an old draft: see "If an older draft is already there" above.
 3. **Check the open items below**, and update any that have been settled.
 4. **Publish** the page.
 5. **Add the banner(s)** to Home. Open **Pages → Home** and open **List View** (the icon with three lines at the top left). Select blocks **in List View**, not by clicking them on the page: a click on the page selects the innermost block (a heading or a photo inside the hero), and a banner added next to that ends up inside the hero.
