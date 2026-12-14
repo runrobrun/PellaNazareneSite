@@ -30,11 +30,11 @@ PN_WP_USER=pn-staging-php PN_NGINX_CACHE_DIR=/var/cache/nginx/pellanazarene-stag
 
 It prints `Created 'running' as a draft (page N)`. Running it again prints `Kept 'running'`. To look at it, sign in to staging and open **Pages → Lamppost Running → Preview**. The address `/running/` answers 404 to visitors until the page is published. That's intended.
 
-To preview a banner without changing Home, start a new draft page, insert **Patterns → Pella Nazarene → "Lamppost Running banner A"** (or B), preview it, and then delete the draft.
+To preview a banner without changing Home, start a new draft page, insert **Patterns → Pella Nazarene → "Lamppost Running banner A"** (or B), preview it, and then delete the draft. To try the placement on staging's Home, follow launch-day step 5 below, but stop before step 6: use the editor's **Preview in new tab** to check the position and spacing, then leave the editor **without updating Home**. Saved banners would link visitors to `/running/`, which is a 404 until the page is published, and the page cache can keep showing them for up to an hour after you remove them.
 
-### If a draft from before Dec 14 is already there
+### If an older draft is already there
 
-The script never overwrites an existing draft, so a draft made before Dec 14 keeps the old $53.10 price, the Jan 27 order date and the placeholder link. If someone has edited the old draft, copy those edits first. Then, after this change is deployed, move the old draft to the **Trash**, open **Pages → Trash** and choose **Delete permanently** (it can't be undone), and run the command again. It makes a new draft with the current text. The Trash alone isn't enough: the script treats a page in the Trash as existing and prints `Kept 'running'`. Banners already inserted somewhere also keep their old text: remove them and insert the pattern again.
+The script never overwrites an existing draft, so a draft made before Dec 14 keeps the old $53.10 price, the Jan 27 order date and the placeholder link. One made on Dec 14 may lack the race entry line. If someone has edited the old draft, copy those edits first. Then, after this change is deployed, move the old draft to the **Trash**, open **Pages → Trash** and choose **Delete permanently** (it can't be undone), and run the command again. It makes a new draft with the current text. The Trash alone isn't enough: the script treats a page in the Trash as existing and prints `Kept 'running'`. Banners already inserted somewhere also keep their old text: remove them and insert the pattern again.
 
 ## Launch day: Sun, Dec 20
 
@@ -45,12 +45,13 @@ On the **live site**, after the production deploy of this change has been approv
    cd /var/www/staging/repo
    PN_WP_USER=pn-production-php PN_NGINX_CACHE_DIR=/var/cache/nginx/pellanazarene scripts/create-pages.sh /var/www/pellanazarene/public --draft running
    ```
-2. **Check the page is the current one.** Open **Pages → Lamppost Running**. The price is **$49**, and both sign-up buttons ("Sign up by Jan 24" at the top, "Sign up now" at the bottom) go to `https://lamppostministries.com/pages/ia-pella-pella-nazarene-church`. If you see $53.10, it's an old draft: see "If a draft from before Dec 14 is already there" above.
+2. **Check the page is the current one.** Open **Pages → Lamppost Running**. The price is **$49**, "What it costs" says **"Your Klompen Classic entry is on us"**, and both sign-up buttons ("Sign up by Jan 24" at the top, "Sign up now" at the bottom) go to `https://lamppostministries.com/pages/ia-pella-pella-nazarene-church`. If any of these is missing, it's an old draft: see "If an older draft is already there" above.
 3. **Check the open items below**, and update any that have been settled.
 4. **Publish** the page.
-5. **Add the banner(s)** to Home. Open **Pages → Home** and use the block inserter's **Patterns → Pella Nazarene**:
-   - **A (strip):** select the hero (the first block) and choose **Add before**, then insert **"Lamppost Running banner A"**.
-   - **B (feature):** select the navy "Sundays · … · Get directions" bar and choose **Add after**, then insert **"Lamppost Running banner B"**.
+5. **Add the banner(s)** to Home. Open **Pages → Home** and open **List View** (the icon with three lines at the top left). Select blocks **in List View**, not by clicking them on the page: a click on the page selects the innermost block (a heading or a photo inside the hero), and a banner added next to that ends up inside the hero.
+   - **A (strip):** in List View, select the **first top-level Group** (the hero; it's not indented). Choose **⋮ → Add before**. With the new empty block still selected, open the inserter's **Patterns → Pella Nazarene** and click **"Lamppost Running banner A"**.
+   - **B (feature):** in List View, select the **top-level Group** for the navy "Sundays · … · Get directions" bar (the one right after the hero, not indented). Choose **⋮ → Add after**, then insert **"Lamppost Running banner B"** the same way.
+   - **Check List View before you save.** Each banner is a top-level Group, at the same indent as the hero. A is first and B comes right after the Sundays bar. If there's an **empty Paragraph** next to a banner, delete it: it adds a white gap on the page (above the strip, if it's on top).
    - Both at once is fine during the sign-up push (Dec 20 to Jan 24). After that, keep only A.
    - Don't use `create-pages.sh --replace home` for this. It would wipe staff edits to Home.
 6. **Update** Home, then **clear the page cache**. Saving doesn't clear it: visitors keep seeing the old Home for up to an hour, and anyone who tried `/running/` in the last minute keeps getting the 404. On the server as `deploy`: `sudo /usr/local/sbin/pn-clear-cache production`. Then open Home and `pellanazarene.org/running` signed out (a private window) and on a phone.
@@ -86,6 +87,7 @@ Edit these in the page editor. They're content changes, not code changes. The pa
 - **Sign-up link:** both buttons go to Lamppost's registration page for our group. People sign up by ordering their kit there, so there's no Google Form link on the page. A short form is emailed to them afterward.
 - **Price:** $49 with free shipping through Jan 24, then $59 plus shipping. The group code and the Jan 27 order date are gone.
 - **Clean water gift:** a new section, "Every mile gives clean water", before Key dates, and new wording in both banners. The church gives $1 to the Prairie Fire Foundation for every mile. "About $5 provides clean water for one person" is the foundation's estimate, so keep it worded that way.
+- **Race entry:** the church covers the Klompen Classic entry fee for everyone in the group. The page says so in "What it costs" and no longer says entry is separate. Don't state the fee or how people get registered until Rob confirms both.
 - **Questions:** two new ones (raising money, and what happens after signing up), and a new childcare answer.
 
 ## What changed from the handoff markup, and why
