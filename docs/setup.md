@@ -121,7 +121,7 @@ One-time setup:
    sudo cat "$B.sql.gz" | gunzip | sudo -u pn-production-deploy wp --path="$W" db import -
    sudo /usr/local/sbin/pn-clear-cache production
    ```
-6. **A new major version (for example 7.1 → 7.2)** is never installed by the timer; name it by hand, staging first. The same backups, checksum and health checks, and rollback apply. Before the first one, refresh the installed updater from a checkout that has this option (`scripts/setup-core-updates.sh <site>` again; it is re-runnable). Then:
+6. **A new major version (for example 7.1 → 7.2)** is never installed by the timer; name it by hand, staging first. The same backups, checksum and health checks, and rollback apply. Before the first one, refresh the installed updater from a checkout that has this option (`scripts/setup-core-updates.sh <site>` again; it is re-runnable). `/usr/local/sbin/pn-core-update` is one copy for both sites, so refreshing it from the staging checkout covers production too. Never run the setup script from a checkout older than the installed updater (for example production's, while its deploys are held back): it would put the older updater back for both sites. Then:
    ```bash
    sudo /usr/local/sbin/pn-core-update staging 7.2
    ```
