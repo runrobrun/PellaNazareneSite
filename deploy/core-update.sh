@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 # Installs WordPress core maintenance and security releases (7.1.3 -> 7.1.4, never 7.1 -> 7.2) for one site.
+# A new major version is installed only when named by hand, after testing it on staging:
+#   sudo /usr/local/sbin/pn-core-update staging 7.2
+# The version must be one WordPress.org offers as an update to this site (so never a downgrade).
 #
 # Installed root-owned at /usr/local/sbin/pn-core-update by scripts/setup-core-updates.sh, which also
 # turns on a daily systemd timer per site (pn-core-update@staging.timer, pn-core-update@production.timer).
@@ -16,7 +19,12 @@
 set -euo pipefail
 
 [[ $EUID -eq 0 ]] || { echo "pn-core-update runs as root (from its systemd timer, or with sudo)." >&2; exit 1; }
-[[ $# -eq 1 ]] || { echo "Usage: $0 staging|production" >&2; exit 2; }
+[[ $# -eq 1 || $# -eq 2 ]] || { echo "Usage: $0 staging|production [version, e.g. 7.2]" >&2; exit 2; }
+TO="${2:-}"
+if [[ -n "$TO" && ! "$TO" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
+	echo "The version must look like 7.2 or 7.2.1, not: $TO" >&2
+	exit 2
+fi
 
 # Where things live. A test can rewrite these lines to point at a sandbox.
 WWW_DIR="/var/www"
@@ -64,13 +72,30 @@ if ! curl -sf -o /dev/null --max-time 30 "https://api.wordpress.org/core/version
 	echo "$SITE: cannot reach api.wordpress.org to check for updates (WordPress $OLD)." >&2
 	exit 3
 fi
-if ! COUNT="$(pn_wp core check-update --minor --format=count)" || [[ ! "$COUNT" =~ ^[0-9]+$ ]]; then
-	echo "$SITE: the update check failed (WordPress $OLD); changing nothing." >&2
-	exit 3
-fi
-if [[ "$COUNT" == "0" ]]; then
-	echo "$SITE: WordPress $OLD is up to date."
-	exit 0
+if [[ -n "$TO" ]]; then
+	if [[ "$OLD" == "$TO" ]]; then
+		echo "$SITE: WordPress is already $TO."
+		exit 0
+	fi
+	if ! OFFERS="$(pn_wp core check-update --field=version)"; then
+		echo "$SITE: the update check failed (WordPress $OLD); changing nothing." >&2
+		exit 3
+	fi
+	if ! grep -qxF "$TO" <<<"$OFFERS"; then
+		echo "$SITE: WordPress.org does not offer $TO as an update to $OLD (offers: $(paste -sd, - <<<"$OFFERS")); changing nothing." >&2
+		exit 2
+	fi
+	UPDATE=(core update --version="$TO")
+else
+	if ! COUNT="$(pn_wp core check-update --minor --format=count)" || [[ ! "$COUNT" =~ ^[0-9]+$ ]]; then
+		echo "$SITE: the update check failed (WordPress $OLD); changing nothing." >&2
+		exit 3
+	fi
+	if [[ "$COUNT" == "0" ]]; then
+		echo "$SITE: WordPress $OLD is up to date."
+		exit 0
+	fi
+	UPDATE=(core update --minor)
 fi
 
 echo "$SITE: updating WordPress $OLD"
@@ -136,7 +161,7 @@ roll_back() {
 	exit 1
 }
 
-pn_wp core update --minor || roll_back
+pn_wp "${UPDATE[@]}" || roll_back
 pn_wp core update-db || roll_back
 pn_wp core verify-checksums || roll_back
 clear_caches || roll_back

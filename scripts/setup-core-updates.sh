@@ -7,7 +7,7 @@
 # Installs /usr/local/sbin/pn-core-update (deploy/core-update.sh) and a daily systemd timer for
 # the site. WordPress cannot update itself since SEC-5 (its PHP user cannot write its files), so
 # this does it as the site's deploy user. Only maintenance and security releases (7.1.x), never a
-# new major version; those stay a deliberate, tested change.
+# new major version; those stay a deliberate, tested change (pn-core-update <site> <version>, by hand).
 set -euo pipefail
 
 [[ $# -eq 1 && ( "$1" == "staging" || "$1" == "production" ) ]] || { echo "Usage: $0 staging|production" >&2; exit 2; }
