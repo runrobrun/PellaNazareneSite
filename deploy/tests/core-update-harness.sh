@@ -4,7 +4,8 @@
 # update with file and database backups; failures after the update (update, checksums, caches,
 # health) rolled back from the local file copy, with the database restored only when the update
 # changed its version, so writes made meanwhile survive; a rollback that cannot put the files back
-# (RECOVERY NEEDED, database untouched); and waiting for a deploy holding the lock.
+# (RECOVERY NEEDED, database untouched); waiting for a deploy holding the lock; and a new major
+# version named by hand (installed only if WordPress.org offers it, rolled back like the rest).
 # Nothing touches a real server.
 #
 # Run from the repo root:
@@ -29,11 +30,15 @@ case "${args[*]}" in
   "core check-update --minor --format=count")
     [[ -n "${FAKE_CHECK_FAIL:-}" ]] && exit 1
     [[ "$(cat $W/wp-includes/version.php)" == "$(cat $S/offer)" ]] && echo 0 || echo 1;;
+  "core check-update --field=version")
+    [[ -n "${FAKE_CHECK_FAIL:-}" ]] && exit 1
+    [[ "$(cat $W/wp-includes/version.php)" == "$(cat $S/offer)" ]] || cat $S/offer;;
   "db export -") cat $S/db;;
   "db import -") cat > $S/db;;
-  "core update --minor")
+  "core update --minor"|"core update --version="*)
     [[ -n "${FAKE_UPDATE_FAIL:-}" ]] && exit 1
-    cp $S/offer $W/wp-includes/version.php; echo new > $W/wp-includes/new-in-update.php
+    v="$(cat $S/offer)"; [[ "${args[2]}" == --version=* ]] && v="${args[2]#--version=}"
+    echo "$v" > $W/wp-includes/version.php; echo new > $W/wp-includes/new-in-update.php
     [[ -n "${FAKE_STAFF_EDIT:-}" ]] && echo "staff-edit" > $S/db
     if [[ -n "${FAKE_BREAK_RESTORE:-}" ]]; then rm -f $W/index.php; mkdir -p $W/index.php/x; fi
     exit 0;;
@@ -65,6 +70,7 @@ reset() {  # reset <installed> <offered>
 	chmod -R a+rwX $T/state; : > $T/wp.log; chmod a+rw $T/wp.log; touch $T/cache/pellanazarene-staging/page
 }
 run() { OUT="$(env "$@" bash $T/core-update.sh staging 2>&1)"; RC=$?; }
+run_to() { local to="$1"; shift; OUT="$(env "$@" bash $T/core-update.sh staging "$to" 2>&1)"; RC=$?; }
 version() { cat "$W/wp-includes/version.php"; }
 backups() { find $T/backups -name "*.$1" -type f | wc -l; }
 # --- cases ---------------------------------------------------------------
@@ -139,6 +145,35 @@ reset 7.1.3 7.1.4
 start=$(date +%s); run X=1; waited=$(( $(date +%s) - start ))
 check "waits for the deploy, then updates" "$RC/$(version)" 0/7.1.4
 check "waited" "$(( waited >= 1 ))" 1
+
+echo "A new major version, named by hand"
+reset 7.1.5 7.2; run_to 7.2 X=1
+check "exits 0" "$RC" 0
+check "is now 7.2" "$(version)" 7.2
+check "reports old -> new" "$(grep -c '7.1.5 -> 7.2' <<<"$OUT")" 1
+check "asked WP-CLI for exactly 7.2" "$(grep -c 'core update --version=7.2$' $T/wp.log)/$(grep -c 'update --minor' $T/wp.log)" 1/0
+check "backed up first" "$(zcat $T/backups/pn-staging-db/core-7.1.5-*.sql.gz)" db-before
+check "updated the database and verified checksums" "$(grep -c 'update-db\|verify-checksums' $T/wp.log)" 2
+
+echo "A new major version that breaks the site"
+reset 7.1.5 7.2; run_to 7.2 FAKE_CODE=500
+check "fails and rolls back to 7.1.5" "$RC/$(version)" 1/7.1.5
+
+echo "A version WordPress.org does not offer (a typo, a downgrade, not released yet)"
+reset 7.1.5 7.2; run_to 7.3 X=1
+check "refuses (exit 2)" "$RC" 2
+check "says what is offered" "$(grep -c 'offers: 7.2' <<<"$OUT")" 1
+check "changes nothing" "$(version)/$(backups gz)" 7.1.5/0
+reset 7.1.5 7.2; run_to 7.2 FAKE_CHECK_FAIL=1
+check "a failed update check changes nothing (exit 3)" "$RC/$(version)/$(backups gz)" 3/7.1.5/0
+
+echo "Already on the named version"
+reset 7.2 7.2; run_to 7.2 X=1
+check "exits 0 and makes no backup" "$RC/$(backups gz)" 0/0
+
+echo "A version that is not a version"
+reset 7.1.5 7.2; run_to latest X=1
+check "refuses (exit 2) and changes nothing" "$RC/$(version)" 2/7.1.5
 
 echo "No site installed (production before cutover)"
 OUT="$(bash $T/core-update.sh production 2>&1)"; RC=$?
