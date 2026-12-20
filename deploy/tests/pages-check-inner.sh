@@ -99,6 +99,7 @@ case "${BREAK:-}" in
 	running-anchor) break_it $T/patterns/page-running.php 'href="#key-dates"' 'href="#info-nights"' ;;
 	banner-link) break_it $T/patterns/running-banner-strip.php 'href="/running/"' 'href="/runing/"' ;;
 	logo-scheme) break_it $T/patterns/page-running.php "set_url_scheme( get_theme_file_uri( 'assets/images/partners/prairie-fire-foundation-logo.png' ), wp_parse_url( home_url(), PHP_URL_SCHEME ) )" "get_theme_file_uri( 'assets/images/partners/prairie-fire-foundation-logo.png' )" ;;
+	leaders-photo) break_it $T/patterns/page-running.php "pn_photo_block( 'lamppost-leaders', 'half', '', 'Rob and Robin at the 2023 Klompen Classic 5K.' )" "pn_photo_block( 'lamppost-leaders', 'full' )" ;;
 	*) setup_fail "unknown BREAK" ;;
 esac
 
@@ -146,7 +147,7 @@ expect_eq "Home is the front page" "$(wp option get show_on_front) $(wp post get
 expect_eq "all are published" "$(wp post list --post_type=page --post_status=publish --format=count)" "12"
 expect_eq "a normal run does not make the not-yet-live Lamppost Running page" "$(wp post list --post_type=page --name=running --post_status=any --format=count)" "0"
 
-expect_eq "all 13 photos are in the media library" "$(wp post list --post_type=attachment --format=count)" "13"
+expect_eq "all 14 photos are in the media library" "$(wp post list --post_type=attachment --format=count)" "14"
 expect_eq "each photo has its alt text from the manifest" "$(wp post meta get "$(wp post list --post_type=attachment --meta_key=_pn_photo --meta_value=staff-floyd-ware --field=ID)" _wp_attachment_image_alt)" "Floyd Ware, associate pastor"
 
 echo "== 2. Running it again changes nothing"
@@ -155,7 +156,7 @@ out="$(create)"
 expect_eq "no new pages" "$(pages)" "12"
 expect_contains "says it kept them" "$out" "Kept 'about-us'"
 expect_lacks "creates nothing the second time" "$out" "Created"
-expect_eq "no photo is added twice" "$(wp post list --post_type=attachment --format=count)" "13"
+expect_eq "no photo is added twice" "$(wp post list --post_type=attachment --format=count)" "14"
 expect_eq "no page was modified" "$(wp post list --post_type=page --format=csv --fields=ID,post_modified | md5sum)" "$before"
 echo "   (staff edit a page)"
 id="$(wp post list --post_type=page --name=kids --field=ID)"
