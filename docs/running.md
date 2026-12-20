@@ -109,4 +109,5 @@ The wording is unchanged. These are the only differences:
 - Both banner patterns are registered, insertable, made of valid blocks, link to `/running/`, and aren't on Home.
 - The draft answers 404 to visitors. The test then puts a placeholder in the draft: publishing or scheduling it is refused (editor and WP-CLI). With a real link it publishes. A live page is never taken down by the guard.
 - The published page goes through the same checks as every other page: one h1, headings in order, only brand colors, every link and anchor resolves, no filler words, title and search description.
-- Deliberate breaks (`BREAK=running-live`, `running-always`, `placeholder-live`, `running-anchor`, `banner-link`) each make the suite fail.
+- With the site's address switched to https and `is_ssl()` false (as on production under WP-CLI), the logo's `src` and `srcset` come out https.
+- Deliberate breaks (`BREAK=running-live`, `running-always`, `placeholder-live`, `running-anchor`, `banner-link`, `logo-scheme`) each make the suite fail.
