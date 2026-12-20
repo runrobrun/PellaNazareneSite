@@ -11,7 +11,9 @@ defined( 'ABSPATH' ) || exit;
 
 // The Prairie Fire Foundation's logo, unaltered, as the foundation approved on Dec 14, 2026. It ships with the theme, so nothing needs uploading.
 // It's a Custom HTML block, not an Image block, because a theme file gets no srcset or lazy loading from WordPress; the page test wants both.
-$pn_partner_logo = esc_url( get_theme_file_uri( 'assets/images/partners/prairie-fire-foundation-logo.png' ) );
+// This pattern is saved into the page once, by create-pages.sh under WP-CLI, where is_ssl() is false and the theme
+// address comes out as http://. Take the scheme from the site's own address instead, so the live page gets https.
+$pn_partner_logo = esc_url( set_url_scheme( get_theme_file_uri( 'assets/images/partners/prairie-fire-foundation-logo.png' ), wp_parse_url( home_url(), PHP_URL_SCHEME ) ) );
 ?>
 <!-- wp:group {"align":"full","className":"pn-page-header","backgroundColor":"accent-3","textColor":"base","layout":{"type":"constrained"}} -->
 <div class="wp-block-group alignfull pn-page-header has-base-color has-accent-3-background-color has-text-color has-background">

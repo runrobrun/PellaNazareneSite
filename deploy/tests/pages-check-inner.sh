@@ -98,6 +98,7 @@ case "${BREAK:-}" in
 	placeholder-live) break_it wp-content/mu-plugins/pn-placeholders.php "array( 'publish', 'future' )" "array()" ;;
 	running-anchor) break_it $T/patterns/page-running.php 'href="#key-dates"' 'href="#info-nights"' ;;
 	banner-link) break_it $T/patterns/running-banner-strip.php 'href="/running/"' 'href="/runing/"' ;;
+	logo-scheme) break_it $T/patterns/page-running.php "set_url_scheme( get_theme_file_uri( 'assets/images/partners/prairie-fire-foundation-logo.png' ), wp_parse_url( home_url(), PHP_URL_SCHEME ) )" "get_theme_file_uri( 'assets/images/partners/prairie-fire-foundation-logo.png' )" ;;
 	*) setup_fail "unknown BREAK" ;;
 esac
 
@@ -230,6 +231,17 @@ expect_contains "--replace --draft running (no page to replace) is refused" "$(c
 expect_contains "...and neither one changed anything" "$(wp post get "$kids_id" --field=post_content)" "Kids staff edit"
 create --replace kids >/dev/null
 expect_contains "it cannot be --replace'd into a published page" "$(create --replace running)" "Unknown page 'running'"
+# Production's address is https, but create-pages.sh saves the page under WP-CLI, where is_ssl() is false, so WordPress
+# builds theme addresses with http://. The Prairie Fire logo must take the site's own scheme. This site is http, so give
+# it an https address just long enough to render the pattern, then put the http one back.
+wp option update home "${BASE/http:/https:}" --quiet; wp option update siteurl "${BASE/http:/https:}" --quiet
+logo="$(wp eval 'echo is_ssl() ? "is_ssl " : "not_ssl "; $p = WP_Block_Patterns_Registry::get_instance()->get_registered("pella-nazarene/page-running"); echo preg_match("/<img[^>]*Prairie Fire[^>]*>/", $p["content"] ?? "", $m) ? $m[0] : "no logo";')"
+wp option update home "$BASE" --quiet; wp option update siteurl "$BASE" --quiet
+expect_contains "with an https site, the pattern is rendered as the script sees it (is_ssl() false)" "$logo" "not_ssl "
+expect_contains "...and the logo's src is https" "$logo" 'src="https://127.0.0.1:8080/wp-content/themes/pella-nazarene/assets/images/partners/prairie-fire-foundation-logo.png"'
+expect_contains "...and so is its srcset" "$logo" 'srcset="https://127.0.0.1:8080/wp-content/themes/pella-nazarene/assets/images/partners/prairie-fire-foundation-logo.png 800w"'
+expect_lacks "...with no http address left" "$logo" "http://"
+expect_eq "(the test site is back on http)" "$(wp option get home) $(wp option get siteurl)" "$BASE $BASE"
 
 echo "== 2c. The two Lamppost Running home banners are ready to insert, and not on Home yet"
 banners="$(wp eval '
