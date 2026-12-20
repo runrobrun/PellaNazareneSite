@@ -108,8 +108,9 @@ function pn_photo_sizes( string $variant ): string {
  * @param string $variant full (content width), hero, col (half a column of text), avatar, half (half the wide
  *                        width, beside text), or card (one of three cards).
  * @param string $ratio   Optional crop, like 3/2; the picture fills it.
+ * @param string $caption Optional caption shown under the photo (plain text).
  */
-function pn_photo_block( string $slug, string $variant = 'full', string $ratio = '' ): string {
+function pn_photo_block( string $slug, string $variant = 'full', string $ratio = '', string $caption = '' ): string {
 	$id = pn_photo_id( $slug );
 	if ( ! $id ) {
 		return '';
@@ -132,14 +133,15 @@ function pn_photo_block( string $slug, string $variant = 'full', string $ratio =
 		$style                = sprintf( ' style="aspect-ratio:%s;object-fit:cover"', esc_attr( $ratio ) );
 	}
 	return sprintf(
-		"<!-- wp:image %s -->\n<figure class=\"wp-block-image%s size-large %s\"><img src=\"%s\" alt=\"%s\" class=\"wp-image-%d\"%s/></figure>\n<!-- /wp:image -->\n",
+		"<!-- wp:image %s -->\n<figure class=\"wp-block-image%s size-large %s\"><img src=\"%s\" alt=\"%s\" class=\"wp-image-%d\"%s/>%s</figure>\n<!-- /wp:image -->\n",
 		wp_json_encode( $attrs ),
 		'' !== $align ? ' align' . esc_attr( $align ) : '',
 		esc_attr( $class ),
 		esc_url( (string) wp_get_attachment_image_url( $id, 'large' ) ),
 		esc_attr( (string) get_post_meta( $id, '_wp_attachment_image_alt', true ) ),
 		$id,
-		$style
+		$style,
+		'' !== $caption ? '<figcaption class="wp-element-caption">' . esc_html( $caption ) . '</figcaption>' : ''
 	);
 }
 

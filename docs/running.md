@@ -12,6 +12,7 @@ The wording, dates and design came from Rob's handoff package (brief, block mark
 |---|---|
 | `wp-content/themes/pella-nazarene/patterns/page-running.php` | The page's text and layout. It isn't insertable; `create-pages.sh --draft running` uses it to make the page |
 | `.../assets/images/partners/prairie-fire-foundation-logo.png` | The Prairie Fire Foundation's logo, unaltered (approved Dec 14). The page shows it on a white card in "Every mile gives clean water", linked to the foundation. It ships with the theme, so there's nothing to upload |
+| `.../assets/images/photos/lamppost-leaders.webp` | Rob and Robin at the 2023 Klompen Classic 5K, for the "Meet your leaders" section (above "Good to know"). It's in the photo list (`manifest.json`, see `docs/photos.md`), so `create-pages.sh` loads it into the media library like the other page photos |
 | `.../patterns/running-banner-strip.php` | **Banner A**: a thin rust strip with a link. Goes at the very top of Home, before the hero |
 | `.../patterns/running-banner-feature.php` | **Banner B**: a stone section with a button and a key-dates card. Goes right after the navy "Sundays" bar |
 | `wp-content/mu-plugins/pn-placeholders.php` | Refuses to publish or schedule any post or page that still contains `REPLACE-WITH-`. The page had one for the sign-up link until Dec 14; it has none now |
@@ -69,7 +70,7 @@ The page is reached from the banners, flyers, the QR code and the pulpit. **It i
 | Lamppost name and logo | Name used **as text only**; no logo or photos | Rob | Settled: approved Dec 18 (Premier Partner). Adding the Lamppost logo is optional and not done |
 | Age policy | Nothing on the page (no FAQ item) | Rob / church | Decision due Jan 8; add an FAQ item then |
 | Celebration Sunday | "A Sunday in May (date to be announced)" | Rob / board | May 2 or May 9 |
-| Photo | None. The page header is plain navy | Rob | Add one only with Rob's OK (an existing church photo) |
+| Photo | "Meet your leaders": Rob and Robin at the 2023 Klompen Classic 5K, with a short bio. The page header stays plain navy | Rob | Settled: Rob approved the photo and wording Dec 20; live that day |
 
 ## Planned changes after launch
 
@@ -82,6 +83,10 @@ Edit these in the page editor. They're content changes, not code changes. The pa
 | Mon, Jan 25 | Banner A: change "Sign up by Jan 24 →" to "Late sign-ups open through Feb 5." Page: update the deadline line in the navy bar, the top button, "Ready to run with us?" and the $49 price (kits go to full price, $59, plus shipping), and point both sign-up buttons to Lamppost's store |
 | Sat, Feb 6 | Take the banner(s) off Home. Page: "Now running: Saturdays at 8:00 AM", with cheering info for May 5 |
 | After Celebration Sunday | Add photos and a short recap, and keep the page for next season |
+
+## What changed on Dec 20 (after launch)
+
+Rob added a **"Meet your leaders"** section, right before "Good to know": a photo of Rob and Robin at the 2023 Klompen Classic 5K, with its caption, and two short paragraphs. It went onto the live page (249) in the database on Dec 20, with the photo in the media library (item 251), so the live page didn't wait for this change. This change puts the same section in the pattern and the photo in the theme, so a new site or a fresh draft gets it too. The photo helper `pn_photo_block()` gained an optional caption for it.
 
 ## What changed on Dec 14
 
@@ -109,5 +114,6 @@ The wording is unchanged. These are the only differences:
 - Both banner patterns are registered, insertable, made of valid blocks, link to `/running/`, and aren't on Home.
 - The draft answers 404 to visitors. The test then puts a placeholder in the draft: publishing or scheduling it is refused (editor and WP-CLI). With a real link it publishes. A live page is never taken down by the guard.
 - The published page goes through the same checks as every other page: one h1, headings in order, only brand colors, every link and anchor resolves, no filler words, title and search description.
+- The "Meet your leaders" section is there with its caption, and its photo is lazy-loaded, sized for half the page (`sizes`), and counted with the logo (two photos on the page).
 - With the site's address switched to https and `is_ssl()` false (as on production under WP-CLI), the logo's `src` and `srcset` come out https.
-- Deliberate breaks (`BREAK=running-live`, `running-always`, `placeholder-live`, `running-anchor`, `banner-link`, `logo-scheme`) each make the suite fail.
+- Deliberate breaks (`BREAK=running-live`, `running-always`, `placeholder-live`, `running-anchor`, `banner-link`, `logo-scheme`, `leaders-photo`) each make the suite fail.

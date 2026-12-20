@@ -289,6 +289,35 @@ $pn_partner_logo = esc_url( set_url_scheme( get_theme_file_uri( 'assets/images/p
 <!-- /wp:columns -->
 </div>
 <!-- /wp:group -->
+<!-- wp:group {"align":"full","style":{"spacing":{"padding":{"top":"var:preset|spacing|70","bottom":"0"}}},"layout":{"type":"constrained"}} -->
+<div class="wp-block-group alignfull" style="padding-top:var(--wp--preset--spacing--70);padding-bottom:0">
+<!-- wp:columns {"verticalAlignment":"center","align":"wide"} -->
+<div class="wp-block-columns alignwide are-vertically-aligned-center">
+<!-- wp:column {"verticalAlignment":"center","width":"40%"} -->
+<div class="wp-block-column is-vertically-aligned-center" style="flex-basis:40%">
+<?php echo pn_photo_block( 'lamppost-leaders', 'half', '', 'Rob and Robin at the 2023 Klompen Classic 5K.' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside pn_photo_block(). ?>
+</div>
+<!-- /wp:column -->
+<!-- wp:column {"verticalAlignment":"center","width":"60%"} -->
+<div class="wp-block-column is-vertically-aligned-center" style="flex-basis:60%">
+<!-- wp:paragraph {"className":"is-style-eyebrow"} -->
+<p class="is-style-eyebrow">Your leaders</p>
+<!-- /wp:paragraph -->
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Meet Rob and Robin</h2>
+<!-- /wp:heading -->
+<!-- wp:paragraph -->
+<p>We’re Rob and Robin Hammann. Rob is an associate pastor here at Pella Nazarene, and together we coach Pella cross country. We’ve raced everything from the track to the marathon, but some of our favorite miles are the slow ones, side by side with friends.</p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p>We ran the Klompen Classic together in 2023, and this May we’d love to cross that finish line with you. Starting from the couch? Coming back after years away? We’ll be right there with you every Saturday.</p>
+<!-- /wp:paragraph -->
+</div>
+<!-- /wp:column -->
+</div>
+<!-- /wp:columns -->
+</div>
+<!-- /wp:group -->
 <!-- wp:group {"align":"full","style":{"spacing":{"padding":{"top":"var:preset|spacing|70","bottom":"var:preset|spacing|70"}}},"layout":{"type":"constrained"}} -->
 <div class="wp-block-group alignfull" style="padding-top:var(--wp--preset--spacing--70);padding-bottom:var(--wp--preset--spacing--70)">
 <!-- wp:group {"align":"wide","layout":{"type":"default"}} -->

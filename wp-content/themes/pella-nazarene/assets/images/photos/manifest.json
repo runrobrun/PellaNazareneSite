@@ -98,6 +98,13 @@
 			"rights": "From the old website (2026-03). Likely stock; the church chose to reuse it. Licence not confirmed; replace with our own photos when we have them."
 		},
 		{
+			"slug": "lamppost-leaders",
+			"source": "docs/Photos/Lamppost/lamppost-leaders-race-day.jpg",
+			"max": 1200,
+			"alt": "Rob and Robin Hammann smiling in their race bibs on a brick street in Pella.",
+			"rights": "Rob and Robin Hammann's own photo (Klompen Classic 5K, 2023-05-03), used with their permission (2026-12-20). The original, IMG_2530.HEIC, is in the Lamppost Running Shared Drive, 03 Marketing Copy & Graphics / Photos & Logos."
+		},
+		{
 			"slug": "og-default",
 			"source": "docs/Photos/Photos/SundayService-9.jpg",
 			"format": "jpg",

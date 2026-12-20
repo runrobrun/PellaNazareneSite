@@ -57,7 +57,7 @@ $pages = array(
 	'/privacy/'   => array( 'Privacy', 'Your privacy', array( 'Google Analytics', 'Global Privacy Control', 'not</strong> kept', 'Prayer requests', '12 months', 'opt out' ) ),
 	'/prayer/'    => array( 'Prayer Request', 'We would be honored to pray with you', array( 'honored to pray', 'not kept on this website', 'call 911', '628-1818' ) ),
 	// Published by the test itself (pages-check-inner.sh, 4d); a draft on the real sites until it launches.
-	'/running/'   => array( 'Lamppost Running', 'Run your first 5K.Grow in faith.Do it with neighbors.', array( 'Saturdays', 'Feb 13 to May 1', 'Fellowship Center, Pella Church of the Nazarene, 303 University Street', 'Meet in the Fellowship Center', 'Fellowship Center, lower level', 'Sign up by Jan 24', 'Klompen Classic 5K', 'Celebration Sunday (date to be announced)', '$49', 'Your Klompen Classic entry is on us', 'Every mile gives clean water', 'assets/images/partners/prairie-fire-foundation-logo.png" alt="Prairie Fire Foundation"', 'Pastor Rob Hammann', 'Is there childcare?', 'What happens after I sign up?', 'href="https://lamppostministries.com/pages/ia-pella-pella-nazarene-church"' ) ),
+	'/running/'   => array( 'Lamppost Running', 'Run your first 5K.Grow in faith.Do it with neighbors.', array( 'Saturdays', 'Feb 13 to May 1', 'Fellowship Center, Pella Church of the Nazarene, 303 University Street', 'Meet in the Fellowship Center', 'Fellowship Center, lower level', 'Sign up by Jan 24', 'Klompen Classic 5K', 'Celebration Sunday (date to be announced)', '$49', 'Your Klompen Classic entry is on us', 'Every mile gives clean water', 'assets/images/partners/prairie-fire-foundation-logo.png" alt="Prairie Fire Foundation"', 'Pastor Rob Hammann', 'Meet Rob and Robin', '<figcaption class="wp-element-caption">Rob and Robin at the 2023 Klompen Classic 5K.</figcaption>', 'Is there childcare?', 'What happens after I sign up?', 'href="https://lamppostministries.com/pages/ia-pella-pella-nazarene-church"' ) ),
 );
 $bad_words = array( 'lorem ipsum', 'omega church', 'brunson', 'will & gloria', 'gloria jackson', 'eastern', '8:30', '8:00 -', 'onine', 'activites', 'link to be added', 'wedensday', 'text-to-give', 'text to give' );
 
@@ -195,7 +195,7 @@ foreach ( $give as $h ) {
 $contact = main_text( dom( $html_of['/contact/'] ) );
 check( 'Contact hours are Mon 2-5, Wed 4-7 and Fri 9-12', (bool) preg_match( '/Monday 2.{1,3}5\s*PM, Wednesday 4.{1,3}7\s*PM, Friday 9\s*AM.{1,3}12\s*PM Central/u', $contact ), 'hours text not found' );
 // Photos in total, the hero preload, and that the files really are served as WebP.
-$expected_photos = array( '/' => 6, '/new-here/' => 3, '/about-us/' => 7, '/kids/' => 3, '/giving/' => 0, '/contact/' => 0, '/resources/' => 0, '/events/' => 0, '/small-groups/' => 1, '/blog/' => 1, '/prayer/' => 0, '/privacy/' => 0 ); // Home's sixth is the newest blog post's picture.
+$expected_photos = array( '/' => 6, '/new-here/' => 3, '/about-us/' => 7, '/kids/' => 3, '/giving/' => 0, '/contact/' => 0, '/resources/' => 0, '/events/' => 0, '/small-groups/' => 1, '/blog/' => 1, '/prayer/' => 0, '/privacy/' => 0, '/running/' => 2 ); // Home's sixth is the newest blog post's picture; /running/ has the leaders' photo and the foundation's logo.
 foreach ( $expected_photos as $path => $n ) {
 	$found = dom( $html_of[ $path ] )->query( "//main//img[not(ancestor::*[contains(@class, 'pn-video')])]" )->length;
 	check( "$path shows $n photo(s)", $n === $found, "$found found" );
