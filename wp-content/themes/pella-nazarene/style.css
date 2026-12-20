@@ -2,7 +2,7 @@
 Theme Name:   Pella Nazarene
 Description:  Child theme of Twenty Twenty-Five for pellanazarene.org.
 Template:     twentytwentyfive
-Version:      0.6.0
+Version:      0.6.1
 Requires PHP: 8.1
 Text Domain:  pella-nazarene
 */
@@ -664,6 +664,16 @@ p.is-style-eyebrow + h2.wp-block-heading {
 .pn-band-navy a:focus-visible {
 	outline: 3px solid var(--wp--preset--color--base);
 	outline-offset: 3px;
+}
+
+/* A partner logo on its white card inside the navy band (Lamppost Running): there the white ring would vanish, so use navy.
+   inline-block, so the ring wraps the whole logo. */
+.pn-partner-logo a {
+	display: inline-block;
+}
+
+.pn-band-navy .pn-partner-logo a:focus-visible {
+	outline-color: var(--wp--preset--color--accent-3);
 }
 
 /* Staff: one panel per person, photo beside the bio. */
