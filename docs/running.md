@@ -1,10 +1,10 @@
 # Lamppost Running page and home banners (FE-9)
 
-The sign-up page for **Lamppost Running** at **pellanazarene.org/running**, and two home page banners that point to it. Pella Nazarene hosts the program, which comes from Lamppost Ministries, a national ministry. It's a 12-week group for running or walking, Bible study, and friendship: Saturdays 8:00 to 9:45 AM, Feb 13 to May 1, 2027, at the church. The group finishes together at the Klompen Classic 5K.
+The sign-up page for **Lamppost Running** at **pellanazarene.org/running**, and two home page banners that point to it. Pella Nazarene hosts the program, which comes from Lamppost Ministries, a national ministry. It's a 12-week group for running or walking, Bible study, and friendship: Saturdays 8:00 to 9:45 AM, Feb 13 to May 1, 2027, in the Fellowship Center at the church. The group finishes together at the Klompen Classic 5K.
 
 **Status:** built and on staging as a **draft**. **Not before Sun, Dec 20, 2026:** the church board sees the plan on Dec 13, and the public launch is Dec 20. Nothing in this story publishes anything on its own.
 
-The wording, dates and design came from Rob's handoff package (brief, block markup and mockups, Dec 3, 2026, updated Dec 14), drafted in a separate planning project. The brief's fact table is the source of truth. Don't invent values for the open items below.
+The wording, dates and design came from Rob's handoff package (brief, block markup and mockups, Dec 3, 2026, updated Dec 14 and Dec 16), drafted in a separate planning project. The brief's fact table is the source of truth. Don't invent values for the open items below.
 
 ## What's in the code
 
@@ -46,7 +46,7 @@ On the **live site**, after the production deploy of this change has been approv
    PN_WP_USER=pn-production-php PN_NGINX_CACHE_DIR=/var/cache/nginx/pellanazarene scripts/create-pages.sh /var/www/pellanazarene/public --draft running
    ```
 2. **Check the page is the current one.** Open **Pages → Lamppost Running**. The price is **$49**, "What it costs" says **"Your Klompen Classic entry is on us"**, and both sign-up buttons ("Sign up by Jan 24" at the top, "Sign up now" at the bottom) go to `https://lamppostministries.com/pages/ia-pella-pella-nazarene-church`. If any of these is missing, it's an old draft: see "If an older draft is already there" above.
-3. **Check the open items below**, and update any that have been settled.
+3. **Upload the Prairie Fire Foundation logo.** The "Every mile gives clean water" section shows it from `/wp-content/uploads/2026/12/prairie-fire-foundation-logo.png`, which doesn't exist until it's uploaded. In **Media → Add New**, upload `prairie-fire-foundation-logo.png` (from Rob's handoff package; it isn't in this repo) with that exact file name. Uploaded in December 2026, it lands at that address. Uploaded later, select the logo in the page editor and choose **Replace**. Then **check the open items below**, and update any that have been settled.
 4. **Publish** the page.
 5. **Add the banner(s)** to Home. Open **Pages → Home** and open **List View** (the icon with three lines at the top left). Select blocks **in List View**, not by clicking them on the page: a click on the page selects the innermost block (a heading or a photo inside the hero), and a banner added next to that ends up inside the hero.
    - **A (strip):** in List View, select the **first top-level Group** (the hero; it's not indented). Choose **⋮ → Add before**. With the new empty block still selected, open the inserter's **Patterns → Pella Nazarene** and click **"Lamppost Running banner A"**.
@@ -60,12 +60,12 @@ The page is reached from the banners, flyers, the QR code and the pulpit. **It i
 
 ## Open items: don't publish a guess
 
-| Item | Where it shows | Owner | Status on Dec 14 |
+| Item | Where it shows | Owner | Status on Dec 20 |
 |---|---|---|---|
-| Info night times | Key dates (Jan 14, 6:30 PM; Jan 17, 2:00 PM); banner B "Info nights" | Rob / church office | Proposed, not confirmed |
-| Race date (Wed, May 5) | Lead text, Key dates, FAQ, banner B "Finish line" | Rob | Estimated until Crossroads of Pella confirms |
-| Clean water gift: maximum and mile goal | Neither is on the page or the banners | Rob | Not settled. Don't use the Prairie Fire Foundation's logo until Rob confirms |
-| Lamppost name and logo | Name used **as text only**; no logo or photos | Rob | Asking permission Dec 9 |
+| Info night times | Key dates (Jan 14, 6:30 PM; Jan 17, 2:00 PM, Fellowship Center, lower level); banner B "Info nights" | Rob / church office | Settled Dec 14 |
+| Race date (Wed, May 5) | Lead text, Key dates, FAQ, banner B "Finish line" | Rob | Settled: confirmed Dec 14 |
+| Clean water gift: maximum and mile goal | Neither is on the page or the banners | Rob | Not settled; the board decides in early February. The foundation approved its name and logo on Dec 14, so the logo is on the page |
+| Lamppost name and logo | Name used **as text only**; no logo or photos | Rob | Settled: approved Dec 18 (Premier Partner). Adding the Lamppost logo is optional and not done |
 | Age policy | Nothing on the page (no FAQ item) | Rob / church | Decision due Jan 8; add an FAQ item then |
 | Celebration Sunday | "A Sunday in May (date to be announced)" | Rob / board | May 2 or May 9 |
 | Photo | None. The page header is plain navy | Rob | Add one only with Rob's OK (an existing church photo) |
