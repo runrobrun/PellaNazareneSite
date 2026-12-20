@@ -2,7 +2,7 @@
 
 The sign-up page for **Lamppost Running** at **pellanazarene.org/running**, and two home page banners that point to it. Pella Nazarene hosts the program, which comes from Lamppost Ministries, a national ministry. It's a 12-week group for running or walking, Bible study, and friendship: Saturdays 8:00 to 9:45 AM, Feb 13 to May 1, 2027, in the Fellowship Center at the church. The group finishes together at the Klompen Classic 5K.
 
-**Status:** built and on staging as a **draft**. **Not before Sun, Dec 20, 2026:** the church board sees the plan on Dec 13, and the public launch is Dec 20. Nothing in this story publishes anything on its own.
+**Status:** **live since Sun, Dec 20, 2026**: the page (page 249) and both banners on Home. On staging the page is still the old Dec 3 draft (see "If an older draft is already there"). Nothing in this story publishes anything on its own.
 
 The wording, dates and design came from Rob's handoff package (brief, block markup and mockups, Dec 3, 2026, updated Dec 14 and Dec 16), drafted in a separate planning project. The brief's fact table is the source of truth. Don't invent values for the open items below.
 
