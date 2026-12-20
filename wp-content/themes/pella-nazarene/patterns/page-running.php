@@ -8,6 +8,10 @@
  */
 
 defined( 'ABSPATH' ) || exit;
+
+// The Prairie Fire Foundation's logo, unaltered, as the foundation approved on Dec 14, 2026. It ships with the theme, so nothing needs uploading.
+// It's a Custom HTML block, not an Image block, because a theme file gets no srcset or lazy loading from WordPress; the page test wants both.
+$pn_partner_logo = esc_url( get_theme_file_uri( 'assets/images/partners/prairie-fire-foundation-logo.png' ) );
 ?>
 <!-- wp:group {"align":"full","className":"pn-page-header","backgroundColor":"accent-3","textColor":"base","layout":{"type":"constrained"}} -->
 <div class="wp-block-group alignfull pn-page-header has-base-color has-accent-3-background-color has-text-color has-background">
@@ -44,7 +48,7 @@ defined( 'ABSPATH' ) || exit;
 <p class="has-small-font-size"><strong>Saturdays</strong> · 8:00 to 9:45&nbsp;AM · Feb 13 to May 1</p>
 <!-- /wp:paragraph -->
 <!-- wp:paragraph {"fontSize":"small"} -->
-<p class="has-small-font-size">Pella Church of the Nazarene, 303 University Street</p>
+<p class="has-small-font-size">Fellowship Center, Pella Church of the Nazarene, 303 University Street</p>
 <!-- /wp:paragraph -->
 <!-- wp:paragraph {"fontSize":"small"} -->
 <p class="has-small-font-size"><strong>Sign up by Sunday, January 24</strong></p>
@@ -95,7 +99,7 @@ defined( 'ABSPATH' ) || exit;
 </ul>
 <!-- /wp:list -->
 <!-- wp:paragraph {"fontSize":"small"} -->
-<p class="has-small-font-size">Meet inside the church at 303 University Street. Dress for the weather and bring water.</p>
+<p class="has-small-font-size">Meet in the Fellowship Center at the church, 303 University Street. Dress for the weather and bring water.</p>
 <!-- /wp:paragraph -->
 </div>
 <!-- /wp:column -->
@@ -179,6 +183,11 @@ defined( 'ABSPATH' ) || exit;
 <!-- wp:paragraph -->
 <p>The foundation estimates that about $5 provides clean water for one person. That’s about five miles.</p>
 <!-- /wp:paragraph -->
+<!-- wp:group {"className":"pn-partner-logo","style":{"spacing":{"padding":{"top":"var:preset|spacing|20","right":"var:preset|spacing|20","bottom":"var:preset|spacing|20","left":"var:preset|spacing|20"}},"border":{"radius":"8px"}},"backgroundColor":"base","layout":{"type":"flex","flexWrap":"nowrap","justifyContent":"center"}} -->
+<div class="wp-block-group pn-partner-logo has-base-background-color has-background" style="border-radius:8px;padding-top:var(--wp--preset--spacing--20);padding-right:var(--wp--preset--spacing--20);padding-bottom:var(--wp--preset--spacing--20);padding-left:var(--wp--preset--spacing--20)"><!-- wp:html -->
+<a href="https://prairiefire.foundation/"><img src="<?php echo $pn_partner_logo; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped with esc_url() above. ?>" alt="Prairie Fire Foundation" width="800" height="325" srcset="<?php echo $pn_partner_logo; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped with esc_url() above. ?> 800w" sizes="220px" loading="lazy" style="display:block;width:220px;height:auto"></a>
+<!-- /wp:html --></div>
+<!-- /wp:group -->
 </div>
 <!-- /wp:column -->
 <!-- wp:column {"verticalAlignment":"center"} -->
@@ -218,7 +227,7 @@ defined( 'ABSPATH' ) || exit;
 </div>
 <!-- /wp:group -->
 <!-- wp:table {"hasFixedLayout":false,"align":"wide","className":"pn-week"} -->
-<figure class="wp-block-table alignwide pn-week"><table><thead><tr><th>When</th><th>What</th><th>Where</th></tr></thead><tbody><tr><td>Thu, Jan 14 · 6:30&nbsp;PM</td><td>Info night</td><td>At the church</td></tr><tr><td>Sun, Jan 17 · 2:00&nbsp;PM</td><td>Info night</td><td>At the church</td></tr><tr><td>Sun, Jan 24</td><td><strong>Sign-up deadline</strong></td><td>Online</td></tr><tr><td>Sat, Feb 13 · 8:00&nbsp;AM</td><td><strong>Kickoff</strong>, then every Saturday through May 1</td><td>At the church</td></tr><tr><td>Sat, Mar 27</td><td>Easter weekend: no meeting, do that week on your own</td><td>Wherever you are</td></tr><tr><td>Wed, Apr 21 · 7:00&nbsp;PM</td><td>Practice 5K</td><td>Around Pella</td></tr><tr><td>Wed, May 5 · 7:00&nbsp;PM</td><td><strong>Klompen Classic 5K</strong></td><td>Pella</td></tr><tr><td>A Sunday in May</td><td>Celebration Sunday (date to be announced)</td><td>At the church</td></tr></tbody></table></figure>
+<figure class="wp-block-table alignwide pn-week"><table><thead><tr><th>When</th><th>What</th><th>Where</th></tr></thead><tbody><tr><td>Thu, Jan 14 · 6:30&nbsp;PM</td><td>Info night</td><td>Fellowship Center, lower level</td></tr><tr><td>Sun, Jan 17 · 2:00&nbsp;PM</td><td>Info night</td><td>Fellowship Center, lower level</td></tr><tr><td>Sun, Jan 24</td><td><strong>Sign-up deadline</strong></td><td>Online</td></tr><tr><td>Sat, Feb 13 · 8:00&nbsp;AM</td><td><strong>Kickoff</strong>, then every Saturday through May 1</td><td>At the church</td></tr><tr><td>Sat, Mar 27</td><td>Easter weekend: no meeting, do that week on your own</td><td>Wherever you are</td></tr><tr><td>Wed, Apr 21 · 7:00&nbsp;PM</td><td>Practice 5K</td><td>Around Pella</td></tr><tr><td>Wed, May 5 · 7:00&nbsp;PM</td><td><strong>Klompen Classic 5K</strong></td><td>Pella</td></tr><tr><td>A Sunday in May</td><td>Celebration Sunday (date to be announced)</td><td>At the church</td></tr></tbody></table></figure>
 <!-- /wp:table -->
 <!-- wp:paragraph {"fontSize":"small"} -->
 <p class="has-small-font-size">Come to an info night to see what’s in the kit, meet the leaders, and ask anything. You can sign up on the spot.</p>
