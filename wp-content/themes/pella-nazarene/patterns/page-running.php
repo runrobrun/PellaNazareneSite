@@ -8,6 +8,10 @@
  */
 
 defined( 'ABSPATH' ) || exit;
+
+// The Prairie Fire Foundation's logo, unaltered, as the foundation approved on Dec 14, 2026. It ships with the theme, so nothing needs uploading.
+// It's a Custom HTML block, not an Image block, because a theme file gets no srcset or lazy loading from WordPress; the page test wants both.
+$pn_partner_logo = esc_url( get_theme_file_uri( 'assets/images/partners/prairie-fire-foundation-logo.png' ) );
 ?>
 <!-- wp:group {"align":"full","className":"pn-page-header","backgroundColor":"accent-3","textColor":"base","layout":{"type":"constrained"}} -->
 <div class="wp-block-group alignfull pn-page-header has-base-color has-accent-3-background-color has-text-color has-background">
@@ -179,6 +183,11 @@ defined( 'ABSPATH' ) || exit;
 <!-- wp:paragraph -->
 <p>The foundation estimates that about $5 provides clean water for one person. That’s about five miles.</p>
 <!-- /wp:paragraph -->
+<!-- wp:group {"className":"pn-partner-logo","style":{"spacing":{"padding":{"top":"var:preset|spacing|20","right":"var:preset|spacing|20","bottom":"var:preset|spacing|20","left":"var:preset|spacing|20"}},"border":{"radius":"8px"}},"backgroundColor":"base","layout":{"type":"flex","flexWrap":"nowrap","justifyContent":"center"}} -->
+<div class="wp-block-group pn-partner-logo has-base-background-color has-background" style="border-radius:8px;padding-top:var(--wp--preset--spacing--20);padding-right:var(--wp--preset--spacing--20);padding-bottom:var(--wp--preset--spacing--20);padding-left:var(--wp--preset--spacing--20)"><!-- wp:html -->
+<a href="https://prairiefire.foundation/"><img src="<?php echo $pn_partner_logo; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped with esc_url() above. ?>" alt="Prairie Fire Foundation" width="800" height="325" srcset="<?php echo $pn_partner_logo; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped with esc_url() above. ?> 800w" sizes="220px" loading="lazy" style="display:block;width:220px;height:auto"></a>
+<!-- /wp:html --></div>
+<!-- /wp:group -->
 </div>
 <!-- /wp:column -->
 <!-- wp:column {"verticalAlignment":"center"} -->
