@@ -322,12 +322,13 @@ CI deploys never touch third-party plugins (see `docs/setup.md` section 5), so t
 - Core minor/security auto-updates on; plugin update policy documented in `plugins.txt`.
 - Weekly check of installed plugin versions against a vulnerability database; alert goes to Rob.
 
-### SEC-6 WordPress 7.2 · S · doing (staging on 7.2 since 2026-12-15; production after the FE-9 launch, Dec 20)
+### SEC-6 WordPress 7.2 · S · done (staging 2026-12-15, production 2026-12-21)
 WordPress 7.2 is out; 7.1.5 (both sites) is now marked outdated by WordPress.org, not insecure. The nightly updater deliberately never crosses a major version, so this is the deliberate, tested change.
 - Done in code: `deploy/core-update.sh` takes an optional version (`pn-core-update staging 7.2`) and applies the same backups, checksum and health checks, and rollback; it refuses a version WordPress.org does not offer. Tests in `deploy/tests/core-update-harness.sh`; procedure in `docs/setup.md` section 5, step 6.
 - Checked on 2026-12-15 against real WordPress: 7.1.5 → 7.2 with WP-CLI (database 61833 → 64486, checksums pass, active plugins unchanged, home, login and sermons pages answer 200 with no PHP errors); the Two Factor test (`deploy/tests/wp-integration.sh`, 80 checks) passes on 7.2. CI already runs every test on 7.2 (it downloads the latest WordPress), with the test changes from FE-9 (#74, #75). Plugins: Fluent Forms, Redis Object Cache and WP Mail SMTP are tested to 7.2 by their authors; Two Factor 0.17.0 says 7.1.5, but our test passes on 7.2.
 - Merged in #76. Staging updated to 7.2 on 2026-12-15 by Rob with `pn-core-update staging 7.2`, after refreshing the shared updater from the staging checkout. Checked by Rob: home, a sermon, events, the Contact form, two-factor sign-in, and the page editor all fine.
-- To do: `sudo /usr/local/sbin/pn-core-update production 7.2` after the Lamppost Running launch (FE-9, Sun, Dec 20). No production deploy is needed for it (production is held at #71 until the launch, so FE-9 doesn't go live early); the updater is already refreshed.
+- Production updated to 7.2 on 2026-12-21 by Rob with `pn-core-update production 7.2`, the day after the Lamppost Running launch. The live site reports 7.2, and home, login, `/running/` and `/sermons/` answer 200. The nightly timer now keeps both sites on 7.2.x security releases.
+- Plugin updates waiting on 2026-12-21 (not part of this story): Redis Object Cache 3.0.1 → 3.1.1 and WP Mail SMTP 4.10.4 → 4.11.0 are fine for our setup (none of the settings 3.1.x changes are used here); update staging, then production, then send a Contact test from the live site. Fluent Forms 6.2.17 → 7.0.1 is a major version and needs its own story (pin, forms tests in CI, staging), see `plugins.txt`.
 
 ### SEC-3 Security audit of existing custom code · M · todo
 Run `/security-review` and a manual audit over `pn-sermons`, `pn-site.php`, and the theme: escaping, nonces, capability checks, the YouTube import and Anthropic API call paths, settings storage.
